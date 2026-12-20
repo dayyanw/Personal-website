@@ -1,0 +1,121 @@
+.library,dialog {
+  --height: clamp(260px,min(39svh,36vw),465px);
+  --cover: calc(var(--height)*.676);
+  --shelf-shadow: 2px 3px 0 #1115;
+}
+.library { gap: clamp(10px,1.6svh,20px); padding: 2.8svh 0 4.6svh }
+.library > :not(.shelf-ui) { margin-inline: var(--edge) var(--outer) }
+.shelf-heading { display: flex; align-items: baseline; gap: 1.5rem }
+.shelf-heading h2 { font-size: clamp(56px,min(6.1vw,9svh),108px) }
+.shelf-heading p { font-size: 1.14rem }
+.years { display: flex; width: fit-content; margin: auto; border: 1px solid }
+.years button { font: 400 .91rem/1.25 var(--caps); letter-spacing: .07em; padding: 6px 20px }
+.years button + button { border-left: 1px solid var(--ink) }
+.years button:hover { background: #1111 }
+.years [aria-pressed="true"],.years [aria-pressed="true"]:hover { background: var(--ink); color: var(--paper) }
+.shelf-ui { min-width: 0; width: 100% }
+.shelf-scroll { overflow-x: auto; scrollbar-width: none; padding-bottom: 25px; overscroll-behavior-inline: contain; position: relative }
+.shelf-scroll::-webkit-scrollbar { display: none }
+.shelf { width: max-content; margin: auto; display: flex; align-items: end; position: relative; padding: 0 max(4vw,38px) 0; height: calc(var(--height) * 1.155) }
+.shelf::before { content: ''; position: absolute; inset: auto 0 -9px; height: 7px; background: var(--grain),var(--paper); border-block: 1px solid; box-shadow: 0 2px 0 #1114 }
+.shelf::after { content: ''; width: calc(var(--height)*.51); flex: none }
+.exposed ~ .book { transform: translateX(var(--expansion)) }
+.book { width: var(--thickness); position: relative; transition: transform .55s var(--ease); transform-origin: calc(var(--cover)*.5) bottom; text-align: center; flex: none }
+.book.exposed { transform: translateY(-4%) rotate(-3deg); z-index: 2 }
+.book .volume,.socket { position: absolute; left: 0; top: 0; width: var(--cover); height: 100%; pointer-events: none }
+.book .volume { perspective: 1200px }
+.case,.turn-page { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: left }
+.exposed .case { pointer-events: auto }
+.book:focus-visible.exposed { outline: none }
+.book:focus-visible.exposed .case { outline: 1px solid; outline-offset: 6px }
+.book .case .verso,.bay .spine { display: none }
+.book:focus-visible { outline-offset: 6px; z-index: 3 }
+.selection:disabled { cursor: default }
+.colour-plate { width: clamp(42px,4.5vw,70px); padding: 4px; background: #fffdf4; border: 1px solid #463c2b59; box-shadow: 1px 2px 2px #241b1029; transform: rotate(-3deg); margin: 0 0 1em }
+.catalog-nav { display: flex; align-items: center; justify-content: center; gap: 15px }
+.catalog-nav > button:not(.selection),.reader-bar div button { height: 45px; width: 45px; font-size: 1.35rem }
+.catalog-nav button:hover,.reader-bar button:hover { text-decoration: underline }
+.selection { font: 400 1.38rem/1.1 var(--display); min-width: 210px; padding: 4px 0 }
+.selection span { display: block; margin-top: .35em; font-size: .77rem }
+.year-note:not(:empty) { margin-top: .5em; text-align: center; font-style: italic }
+.workshop { font-size: .98rem }
+.workshop .caps { font-size: .81rem; margin-right: 1em }
+.catalog article { margin: 2rem auto; max-width: 1200px; border-top: 1px solid; padding-top: 2rem }
+article { display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 100%; min-height: 100%; position: relative }
+article > * { padding: 8% 7% 12% 11%; min-width: 0 }
+.leaf { font-size: clamp(17px,1.3vw,21px) }
+.leaf h3 { font-size: clamp(43px,min(5vw,8svh),86px); line-height: .97; margin: .38em 0 .45em }
+.leaf .tags { font-style: italic; margin: 1em 0; font-size: .94em }
+.leaf .link { font-size: .94em }
+article figure { padding-inline: 7% 11% }
+article figcaption { margin-top: 1.2em; font-size: 1rem }
+article figure > :not(figcaption) { width: 100%; border: 4px double; padding: 2%; mix-blend-mode: multiply; transform: rotate(-.3deg) }
+article .engraving { height: auto; aspect-ratio: 1; padding: 10% }
+.phones { display: flex; gap: 1.8% }
+.phones img { width: 32.1% }
+.manual img { width: min(100%,38svh); margin: auto }
+.manual img + img { margin-top: 8px }
+html { scrollbar-gutter: stable }
+html:has(dialog[open]) { overflow: hidden; overscroll-behavior: none }
+dialog { --span: min(91vw,1240px,120svh); --tall: min(77svh,800px); overflow: clip; width: 100%; height: 100%; margin: 0; max-height: none; max-width: none; background: transparent; padding: 0; border: 0; color: var(--ink) }
+dialog::backdrop { background: transparent }
+.curtain { position: absolute; inset: 0; background: var(--weave),#100f0df5; transform: translateY(100%); pointer-events: none }
+.reader-bar,.bay { position: absolute; width: var(--span); left: 50%; transform: translateX(-50%) }
+.reader-bar { color: var(--paper); display: flex; align-items: center; justify-content: space-between; bottom: calc(50% + var(--tall)/2 - 12px); transform: translate(-50%,-35vh); z-index: 2 }
+.reader-bar .close { padding: 10px 0; min-width: 90px; text-align: left }
+.bay { height: var(--tall); top: calc(50% - var(--tall)/2 + 20px); perspective: 2200px }
+.bay .volume { position: absolute; inset: 0 0 0 50%; transform-style: preserve-3d; text-align: center }
+.bay .case { pointer-events: none }
+.bay .cover { height: var(--source-height) }
+.spread,.turn-page > div { position: absolute; inset: 0; box-shadow: 1px 3px 0 #928770,2px 6px 0 #504734,5px 15px 22px #0004 }
+.spread,.turn-page .verso { overflow: auto; overscroll-behavior: contain; text-align: left; scrollbar-width: thin }
+.turn-page .recto { display: grid; align-content: center; justify-items: center; gap: 2em; padding: 8% }
+.turn-page strong { font: 400 clamp(32px,4vw,68px)/1 var(--display); text-wrap: balance }
+.turn-page .flower { font-size: 2.5em }
+.turn-page .verso { display: flex; box-shadow: inset -12px 0 32px -22px #301b07bd, -2px 4px 0 #8b816d, -5px 11px 21px #0003 }
+.turn-page .leaf { width: 100%; padding: 8% 9% 8% 10%; margin-block: auto }
+.turn-page .leaf h3 { font-size: clamp(39px,min(4.5vw,6.7svh),75px) }
+.spread article { display: flex; flex-direction: column; justify-content: center; box-shadow: inset 14px 0 34px -20px #301b07ba }
+.spread figure { width: 100%; padding-block: 6% }
+.bay .volume[inert] { pointer-events: none; will-change: transform }
+.settled .turn-page .recto { pointer-events: none }
+.spread,.turn-page .verso { clip-path: polygon(0 0,24% .25%,58% 0,88% .28%,100% 0,99.85% 17%,100% 36%,99.8% 79%,100% 100%,68% 99.8%,35% 100%,0 99.85%) }
+.turn-page .recto,.spread { border-right: 1px solid #ad9c7e }
+.turn-page .recto { box-shadow: 3px 2px 0 #ccc1a4,5px 4px 0 #94866a,8px 7px 12px #0002 }
+@media (max-height: 440px) {
+  dialog[open] { --tall: calc(100svh - 68px) }
+  .reader-bar { bottom: calc(50% + var(--tall)/2 - 18px) }
+}
+@media (max-width: 760px), (max-height: 480px) and (max-width: 960px) {
+  html { scrollbar-gutter: auto }
+  .library,dialog { --height: clamp(245px,35svh,81vw) }
+  .library { gap: 10px; padding-block: 2.4svh 3.9svh }
+  .shelf-heading { display: block }
+  .shelf { padding-inline: max(26px,calc(50vw - var(--height)*.34)) }
+  .shelf-scroll { scroll-snap-type: x proximity }
+  .book { scroll-snap-align: center }
+  .book.exposed { scroll-margin-right: var(--expansion) }
+  .years button,.selection,.reader-bar button { min-height: 44px }
+  .selection { font-size: 1.22rem; min-width: 182px }
+  .catalog-nav { gap: 4px }
+  .workshop .caps { display: block; margin: 0 0 .3em; font-size: .73rem }
+  .shelf-heading p { font-size: .98rem }
+  .years button { padding: 9px 18px }
+  article { display: block }
+  .leaf { padding: 11% 8% 5% }
+  .leaf h3 { font-size: clamp(36px,10vw,52px) }
+  .leaf .caps { font-size: 13px }
+  .leaf :is(.tags,.link),article figcaption,.workshop,.shelf-heading p { font-size: 17px }
+  article figure { padding: 4% 8% 10% }
+  article figcaption { margin-top: 12px }
+  dialog[open] { --span: min(91vw,620px); --tall: min(80svh,calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) }
+  .spread { touch-action: pan-y pinch-zoom }
+  .bay .volume { left: 0 }
+  .bay:has(.volume + .volume) .spread { backface-visibility: hidden }
+  .bay:has(.volume + .volume) :is(.case,.turn-page) { display: none }
+  .spread article { display: block }
+  .settled .turn-page { pointer-events: none }
+  .reader-bar .close { min-width: 72px }
+  .reader-bar { top: max(env(safe-area-inset-top),calc(50% - var(--tall)/2 - 34px)); bottom: auto }
+  .reader-bar .caps { font-size: 12px }
+}

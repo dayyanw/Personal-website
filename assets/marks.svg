@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="shade" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="currentColor" stroke-width="1.2" d="M-1 1L1-1M0 4L4 0M3 5L5 3"/></pattern>
+    <path id="tick" d="M60 27V33M56 27L57 31M52 28L53 31"/>
+  </defs>
+  <symbol id="mg" viewBox="0 0 120 120">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="60" cy="12" r="9"/><path d="M54 22V15H66V22ZM14 38L24 28L29 33L19 43Z" fill="url(#shade)"/>
+      <circle cx="60" cy="67" r="46"/><circle cx="60" cy="67" r="42"/><circle cx="60" cy="67" r="34" stroke-width=".9"/>
+      <g stroke-width="1.25"><use href="#tick"/><use href="#tick" transform="rotate(18 60 67)"/><use href="#tick" transform="rotate(36 60 67)"/><use href="#tick" transform="rotate(54 60 67)"/><use href="#tick" transform="rotate(72 60 67)"/><use href="#tick" transform="rotate(90 60 67)"/><use href="#tick" transform="rotate(108 60 67)"/><use href="#tick" transform="rotate(126 60 67)"/><use href="#tick" transform="rotate(144 60 67)"/><use href="#tick" transform="rotate(162 60 67)"/><use href="#tick" transform="rotate(180 60 67)"/><use href="#tick" transform="rotate(198 60 67)"/><use href="#tick" transform="rotate(216 60 67)"/><use href="#tick" transform="rotate(234 60 67)"/><use href="#tick" transform="rotate(252 60 67)"/><use href="#tick" transform="rotate(270 60 67)"/><use href="#tick" transform="rotate(288 60 67)"/><use href="#tick" transform="rotate(306 60 67)"/><use href="#tick" transform="rotate(324 60 67)"/><use href="#tick" transform="rotate(342 60 67)"/></g>
+      <path d="M60 37V44M90 67H83M30 67H37M60 97V90M60 67L37 50L48 54ZM60 67L80 50L72 62Z"/><circle cx="60" cy="67" r="2.5"/>
+    </g>
+  </symbol>
+  <symbol id="info" viewBox="0 0 120 120">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M27 35Q20 35 20 44V92Q20 105 30 105H98Q88 103 88 91H31Q32 105 24 103M20 47H9Q5 35 15 35H61M98 105Q107 104 106 91V46Q106 40 103 39"/>
+      <path d="M36 78Q70 26 106 7Q76 13 58 31L56 43L54 36Q44 46 43 62ZM53 61L69 57L82 45L71 46L87 40L106 7Q75 30 53 61Z" fill="url(#shade)"/>
+      <path d="M38 77L32 83M33 83H95M55 78H95M73 72H95M81 66H95M84 60H95M37 95H87M37 99H89M29 43V74M12 42H19" stroke-width="1.4"/>
+    </g>
+  </symbol>
+</svg>

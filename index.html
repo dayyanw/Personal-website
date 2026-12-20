@@ -1,1532 +1,313 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dayyan Wani — Builder</title>
-
-    <!--
-      Fonts:
-      Bebas Neue     → display / hero name (condensed impact)
-      Playfair Display → section headings (editorial serif)
-      DM Sans        → body + UI (clean, modern)
-      JetBrains Mono → tags, labels, code-ish details
-    -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-    <style>
-      /* ═══════════════════════════════
-         THEME TOKENS
-      ═══════════════════════════════ */
-      :root {
-        --bg:          #0d0d0c;
-        --bg2:         #161614;
-        --bg3:         #1f1f1d;
-        --border:      rgba(255,255,255,0.07);
-        --border-mid:  rgba(255,255,255,0.12);
-        --text:        #e9e7e1;
-        --text-dim:    #6e6d68;
-        --text-faint:  #302f2d;
-        --accent:      #d4a843;
-        --accent-bg:   rgba(212,168,67,0.1);
-        --green:       #4ade80;
-        --tr:          0.22s ease;
-      }
-
-      [data-theme="light"] {
-        --bg:          #f0ebe2;
-        --bg2:         #e5dfd5;
-        --bg3:         #d8d2c8;
-        --border:      rgba(0,0,0,0.08);
-        --border-mid:  rgba(0,0,0,0.15);
-        --text:        #1a1a18;
-        --text-dim:    #7a7870;
-        --text-faint:  #c5c0b5;
-        --accent:      #b0752a;
-        --accent-bg:   rgba(176,117,42,0.1);
-        --green:       #16a34a;
-      }
-
-      /* ═══════════════════════════════
-         RESET & BASE
-      ═══════════════════════════════ */
-      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-      html {
-        scroll-behavior: smooth;
-        font-size: 16px;
-      }
-
-      body {
-        font-family: 'DM Sans', sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        overflow-x: hidden;
-        transition: background var(--tr), color var(--tr);
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a { color: inherit; text-decoration: none; }
-      img { display: block; max-width: 100%; }
-      button { cursor: pointer; border: none; background: none; font-family: inherit; }
-
-      ::-webkit-scrollbar { width: 3px; }
-      ::-webkit-scrollbar-track { background: var(--bg); }
-      ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
-
-      /* ═══════════════════════════════
-         LAYOUT
-      ═══════════════════════════════ */
-      .wrap {
-        max-width: 1140px;
-        margin: 0 auto;
-        padding: 0 2.5rem;
-      }
-
-      /* ═══════════════════════════════
-         SHARED TYPOGRAPHY
-      ═══════════════════════════════ */
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.7rem;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.66rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: 1.2rem;
-      }
-      .eyebrow::before {
-        content: '';
-        display: block;
-        width: 20px;
-        height: 1px;
-        background: var(--accent);
-      }
-
-      .section-h {
-        font-family: 'Playfair Display', serif;
-        font-size: clamp(2rem, 3.5vw, 3rem);
-        font-weight: 700;
-        line-height: 1.18;
-        color: var(--text);
-      }
-
-      /* ═══════════════════════════════
-         BUTTONS
-      ═══════════════════════════════ */
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-family: 'DM Sans', sans-serif;
-        font-size: 0.82rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-        border-radius: 8px;
-        padding: 0.78rem 1.6rem;
-        transition: transform 0.18s, opacity 0.18s, border-color 0.18s, background 0.18s;
-      }
-      .btn:hover { transform: translateY(-1px); }
-
-      .btn-solid {
-        background: var(--accent);
-        color: #0d0d0c;
-      }
-      .btn-solid:hover { opacity: 0.88; }
-
-      .btn-ghost {
-        border: 1px solid var(--border-mid);
-        background: var(--bg2);
-        color: var(--text);
-      }
-      .btn-ghost:hover {
-        border-color: var(--text-dim);
-        background: var(--bg3);
-      }
-
-      /* ═══════════════════════════════
-         NAVBAR
-      ═══════════════════════════════ */
-      #nav {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 90;
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border-bottom: 1px solid var(--border);
-        transition: background var(--tr);
-      }
-      [data-theme="dark"]  #nav { background: rgba(13,13,12,0.82); }
-      [data-theme="light"] #nav { background: rgba(240,235,226,0.85); }
-
-      .nav-inner {
-        max-width: 1140px;
-        margin: 0 auto;
-        padding: 0 2.5rem;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .nav-logo {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.5rem;
-        letter-spacing: 0.06em;
-        color: var(--accent);
-      }
-
-      .nav-links {
-        display: flex;
-        gap: 2.2rem;
-        list-style: none;
-      }
-      .nav-links a {
-        font-size: 0.76rem;
-        font-weight: 500;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        transition: color var(--tr);
-        padding-bottom: 2px;
-        border-bottom: 1px solid transparent;
-      }
-      .nav-links a:hover,
-      .nav-links a.active {
-        color: var(--text);
-        border-color: var(--accent);
-      }
-
-      #themeBtn {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-dim);
-        font-size: 0.9rem;
-        transition: border-color var(--tr), color var(--tr), background var(--tr);
-      }
-      #themeBtn:hover {
-        border-color: var(--border-mid);
-        color: var(--text);
-        background: var(--bg2);
-      }
-
-      /* ═══════════════════════════════
-         HERO
-      ═══════════════════════════════ */
-      #hero {
-        min-height: 100vh;
-        padding: 7rem 0 5rem;
-        display: flex;
-        align-items: center;
-      }
-
-      .hero-grid {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 4rem;
-        align-items: center;
-      }
-
-      .hero-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.3rem 0.85rem;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--bg2);
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.64rem;
-        color: var(--green);
-        letter-spacing: 0.06em;
-        margin-bottom: 1.6rem;
-      }
-      .hero-tag-dot {
-        width: 6px; height: 6px;
-        border-radius: 50%;
-        background: var(--green);
-        animation: pulse 2s ease-in-out infinite;
-      }
-      @keyframes pulse {
-        0%,100% { opacity: 1; }
-        50%      { opacity: 0.35; }
-      }
-
-      .hero-name {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: clamp(5.5rem, 11vw, 10rem);
-        line-height: 0.9;
-        letter-spacing: 0.02em;
-        color: var(--text);
-      }
-      .hero-name-italic {
-        font-family: 'Playfair Display', serif;
-        font-style: italic;
-        font-weight: 400;
-        font-size: 0.72em;
-        color: var(--accent);
-        display: block;
-      }
-
-      .hero-line {
-        margin-top: 1.6rem;
-        font-size: clamp(0.9rem, 1.4vw, 1.05rem);
-        line-height: 1.75;
-        color: var(--text-dim);
-        max-width: 440px;
-      }
-
-      .hero-actions {
-        display: flex;
-        gap: 0.75rem;
-        margin-top: 2.4rem;
-        flex-wrap: wrap;
-      }
-
-      .hero-stats {
-        display: flex;
-        gap: 2.5rem;
-        margin-top: 3.2rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--border);
-      }
-      .stat-n {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 2.2rem;
-        letter-spacing: 0.04em;
-        color: var(--text);
-        line-height: 1;
-      }
-      .stat-l {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        margin-top: 0.25rem;
-      }
-
-      /* Photo */
-      .hero-photo-wrap {
-        position: relative;
-        flex-shrink: 0;
-      }
-
-      .hero-photo {
-        width: 300px;
-        height: 300px;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 2px solid var(--border);
-        transition: border-color var(--tr);
-      }
-      .hero-photo:hover { border-color: var(--accent); }
-      .hero-photo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 15%;
-      }
-
-      .hero-badge {
-        position: absolute;
-        bottom: 8px;
-        right: -8px;
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 0.45rem 0.85rem;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        color: var(--text-dim);
-        letter-spacing: 0.06em;
-        white-space: nowrap;
-      }
-
-      /* ═══════════════════════════════
-         SECTION: ABOUT
-      ═══════════════════════════════ */
-      #about {
-        padding: 6rem 0;
-        border-top: 1px solid var(--border);
-      }
-
-      .about-grid {
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: 5rem;
-        align-items: start;
-      }
-
-      .about-body {
-        margin-top: 1.5rem;
-        font-size: 1rem;
-        line-height: 1.9;
-        color: var(--text-dim);
-      }
-      .about-body b { color: var(--text); font-weight: 600; }
-
-      /* Info card */
-      .info-card {
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        overflow: hidden;
-        margin-top: 3.4rem;
-      }
-      .info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.85rem 1.4rem;
-        border-bottom: 1px solid var(--border);
-      }
-      .info-row:last-child { border-bottom: none; }
-      .info-k {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-      }
-      .info-v {
-        font-size: 0.84rem;
-        font-weight: 500;
-        color: var(--text);
-      }
-
-      /* GitHub card */
-      .gh-card {
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 1.4rem;
-        margin-top: 1rem;
-        transition: border-color 0.2s;
-        text-decoration: none;
-        display: block;
-      }
-      .gh-card:hover { border-color: var(--border-mid); }
-
-      .gh-card-top {
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        margin-bottom: 0.9rem;
-      }
-      .gh-avatar {
-        width: 42px; height: 42px;
-        border-radius: 50%;
-        overflow: hidden;
-        flex-shrink: 0;
-        border: 1px solid var(--border);
-      }
-      .gh-avatar img { width: 100%; height: 100%; object-fit: cover; }
-      .gh-name {
-        font-weight: 600;
-        font-size: 0.9rem;
-        color: var(--text);
-        margin-bottom: 0.15rem;
-      }
-      .gh-handle {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        color: var(--text-dim);
-      }
-      .gh-bio {
-        font-size: 0.82rem;
-        line-height: 1.55;
-        color: var(--text-dim);
-        margin-bottom: 1rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--border);
-      }
-      .gh-stats {
-        display: flex;
-        gap: 1.5rem;
-      }
-      .gh-stat-n {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.4rem;
-        letter-spacing: 0.04em;
-        color: var(--text);
-        line-height: 1;
-      }
-      .gh-stat-l {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.58rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        margin-top: 0.2rem;
-      }
-      .gh-repos {
-        margin-top: 1rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-      }
-      .gh-repo {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.78rem;
-        color: var(--text-dim);
-        transition: color 0.2s;
-      }
-      .gh-repo:hover { color: var(--accent); }
-      .gh-repo::before {
-        content: '⌥';
-        font-size: 0.6rem;
-        opacity: 0.5;
-        flex-shrink: 0;
-      }
-      .gh-repo-name { font-weight: 500; color: var(--text); }
-      .gh-repo-desc { font-size: 0.73rem; color: var(--text-dim); }
-
-      /* ═══════════════════════════════
-         SECTION: PROJECTS
-      ═══════════════════════════════ */
-      #projects {
-        padding: 6rem 0;
-        background: var(--bg2);
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .proj-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        margin-bottom: 2.5rem;
-      }
-
-      .proj-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-      }
-
-      .proj-card {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 1.6rem;
-        display: flex;
-        flex-direction: column;
-        transition: border-color 0.2s, transform 0.2s;
-      }
-      .proj-card:hover {
-        border-color: var(--accent);
-        transform: translateY(-3px);
-      }
-
-      .proj-idx {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.1em;
-        color: var(--text-faint);
-        margin-bottom: 1rem;
-      }
-      .proj-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text);
-        line-height: 1.25;
-        margin-bottom: 0.55rem;
-      }
-      .proj-desc {
-        font-size: 0.83rem;
-        line-height: 1.65;
-        color: var(--text-dim);
-        flex: 1;
-      }
-      .proj-foot {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 1.4rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--border);
-      }
-      .tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
-      .tag {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.58rem;
-        letter-spacing: 0.04em;
-        color: var(--accent);
-        background: var(--accent-bg);
-        padding: 0.22rem 0.55rem;
-        border-radius: 4px;
-      }
-      .proj-arrow {
-        font-size: 1rem;
-        color: var(--text-faint);
-        transition: color 0.2s, transform 0.2s;
-      }
-      .proj-card:hover .proj-arrow { color: var(--accent); transform: translate(2px,-2px); }
-
-      /* proj-card visual header (gradient) */
-      .proj-visual {
-        height: 110px;
-        border-radius: 8px 8px 0 0;
-        margin: -1.6rem -1.6rem 1.2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.4rem;
-        border-bottom: 1px solid var(--border);
-        overflow: hidden;
-        position: relative;
-        flex-shrink: 0;
-      }
-
-      /* ═══════════════════════════════
-         VIDEO CARDS
-      ═══════════════════════════════ */
-      .vid-divider {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        margin: 2.8rem 0 1.8rem;
-      }
-      .vid-divider-line {
-        flex: 1;
-        height: 1px;
-        background: var(--border);
-      }
-      .vid-divider-label {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      .vid-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-      }
-
-      .vid-card {
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        text-decoration: none;
-        transition: border-color 0.22s, transform 0.22s;
-      }
-      .vid-card:hover {
-        border-color: rgba(255,0,0,0.5);
-        transform: translateY(-3px);
-      }
-
-      .vid-thumb {
-        position: relative;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        background: var(--bg3);
-        flex-shrink: 0;
-      }
-      .vid-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.35s ease;
-        display: block;
-      }
-      .vid-card:hover .vid-thumb img { transform: scale(1.04); }
-
-      .vid-overlay {
-        position: absolute;
-        inset: 0;
-        background: rgba(0,0,0,0);
-        transition: background 0.22s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .vid-card:hover .vid-overlay { background: rgba(0,0,0,0.38); }
-
-      .vid-play-btn {
-        width: 48px; height: 48px;
-        border-radius: 50%;
-        background: #ff0000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transform: scale(0.8);
-        transition: opacity 0.22s, transform 0.22s;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-      }
-      .vid-card:hover .vid-play-btn {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      .vid-duration {
-        position: absolute;
-        bottom: 7px;
-        right: 8px;
-        background: rgba(0,0,0,0.82);
-        color: #fff;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.58rem;
-        font-weight: 500;
-        padding: 0.18rem 0.45rem;
-        border-radius: 4px;
-        letter-spacing: 0.04em;
-      }
-
-      .vid-body {
-        padding: 1.1rem 1.2rem 1.3rem;
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-      }
-      .vid-title {
-        font-family: 'DM Sans', sans-serif;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: var(--text);
-        line-height: 1.4;
-        margin-bottom: 0.45rem;
-      }
-      .vid-desc {
-        font-size: 0.76rem;
-        line-height: 1.6;
-        color: var(--text-dim);
-        flex: 1;
-        margin-bottom: 1rem;
-      }
-      .vid-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-top: 0.85rem;
-        border-top: 1px solid var(--border);
-      }
-      .vid-watch {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--text-faint);
-        transition: color 0.2s;
-      }
-      .vid-card:hover .vid-watch { color: #ff0000; }
-
-      /* ═══════════════════════════════
-         SECTION: SKILLS
-      ═══════════════════════════════ */
-      #skills {
-        padding: 6rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .skills-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 5rem;
-        align-items: start;
-      }
-
-      .skill-list { margin-top: 1.5rem; }
-      .skill-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.85rem 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .skill-row:first-child { border-top: 1px solid var(--border); }
-      .skill-name {
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--text);
-      }
-      .skill-dots { display: flex; gap: 4px; }
-      .dot {
-        width: 7px; height: 7px;
-        border-radius: 50%;
-        background: var(--bg3);
-        border: 1px solid var(--border-mid);
-      }
-      .dot.lit { background: var(--accent); border-color: var(--accent); }
-
-      .now-box {
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 1.8rem;
-        margin-top: 3.4rem;
-      }
-      .now-label {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        margin-bottom: 1.2rem;
-      }
-      .now-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 0.5rem 0;
-        font-size: 0.88rem;
-        color: var(--text);
-        line-height: 1.5;
-      }
-      .now-item::before {
-        content: '→';
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.7rem;
-        color: var(--accent);
-        flex-shrink: 0;
-        margin-top: 0.15rem;
-      }
-
-      /* ═══════════════════════════════
-         SECTION: YOUTUBE
-      ═══════════════════════════════ */
-      #youtube {
-        padding: 6rem 0;
-        background: var(--bg2);
-        border-bottom: 1px solid var(--border);
-      }
-
-      .yt-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 5rem;
-        align-items: center;
-      }
-
-      .yt-body {
-        margin-top: 1.5rem;
-        font-size: 0.95rem;
-        line-height: 1.8;
-        color: var(--text-dim);
-      }
-
-      .yt-channel-link {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1.1rem 1.4rem;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        margin-top: 2rem;
-        transition: border-color 0.2s;
-      }
-      .yt-channel-link:hover { border-color: #ff0000; }
-
-      .yt-ava {
-        width: 50px; height: 50px;
-        border-radius: 50%;
-        overflow: hidden;
-        flex-shrink: 0;
-      }
-      .yt-ava img { width: 100%; height: 100%; object-fit: cover; }
-
-      .yt-meta { flex: 1; }
-      .yt-cname {
-        font-weight: 600;
-        font-size: 0.9rem;
-        color: var(--text);
-        margin-bottom: 0.15rem;
-      }
-      .yt-sub {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        color: var(--text-dim);
-      }
-
-      .yt-sub-btn {
-        padding: 0.5rem 1rem;
-        background: #ff0000;
-        color: #fff;
-        border-radius: 6px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        transition: opacity 0.2s;
-        flex-shrink: 0;
-      }
-      .yt-sub-btn:hover { opacity: 0.88; }
-
-      /* Channel art placeholder */
-      .yt-visual {
-        aspect-ratio: 16/10;
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        background: var(--bg);
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .yt-visual-bg {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, #1a1a18 0%, #0d0d0c 100%);
-      }
-      .yt-visual-photo {
-        position: absolute;
-        inset: 0;
-        object-fit: cover;
-        opacity: 0.18;
-        width: 100%;
-        height: 100%;
-      }
-      .yt-play-outer {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1rem;
-      }
-      .yt-play-circle {
-        width: 58px; height: 58px;
-        border-radius: 50%;
-        background: #ff0000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.2s, opacity 0.2s;
-      }
-      .yt-visual:hover .yt-play-circle { transform: scale(1.08); opacity: 0.9; }
-      .yt-visit-text {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.1em;
-        color: var(--text-dim);
-        text-transform: uppercase;
-      }
-
-      /* ═══════════════════════════════
-         SECTION: CONTACT
-      ═══════════════════════════════ */
-      #contact {
-        padding: 6rem 0;
-      }
-
-      .contact-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 5rem;
-        align-items: start;
-      }
-
-      .contact-body {
-        margin-top: 1.5rem;
-        font-size: 1rem;
-        line-height: 1.8;
-        color: var(--text-dim);
-      }
-
-      .contact-list { margin-top: 2rem; }
-      .contact-row {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        padding: 1rem 0;
-        border-bottom: 1px solid var(--border);
-        color: var(--text-dim);
-        font-size: 0.88rem;
-        transition: color 0.2s;
-      }
-      .contact-row:first-child { border-top: 1px solid var(--border); }
-      .contact-row:hover { color: var(--text); }
-
-      .c-icon {
-        width: 36px; height: 36px;
-        border-radius: 8px;
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.85rem;
-        flex-shrink: 0;
-        transition: border-color 0.2s, background 0.2s;
-      }
-      .contact-row:hover .c-icon {
-        border-color: var(--accent);
-        background: var(--accent-bg);
-      }
-      .c-lbl {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.58rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--text-faint);
-        margin-bottom: 0.1rem;
-      }
-      .c-val { font-weight: 500; }
-
-      /* ═══════════════════════════════
-         FOOTER
-      ═══════════════════════════════ */
-      footer {
-        border-top: 1px solid var(--border);
-        padding: 1.6rem 0;
-      }
-      .footer-inner {
-        max-width: 1140px;
-        margin: 0 auto;
-        padding: 0 2.5rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .footer-left {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.06em;
-        color: var(--text-dim);
-      }
-      .footer-right {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.6rem;
-        letter-spacing: 0.06em;
-        color: var(--text-faint);
-      }
-
-      /* ═══════════════════════════════
-         RESPONSIVE
-      ═══════════════════════════════ */
-      @media (max-width: 900px) {
-        .hero-grid    { grid-template-columns: 1fr; gap: 3rem; }
-        .hero-photo   { width: 220px; height: 220px; margin: 0 auto; }
-        .hero-photo-wrap { display: flex; justify-content: center; }
-
-        .about-grid, .skills-grid,
-        .contact-grid, .yt-grid  { grid-template-columns: 1fr; gap: 3rem; }
-
-        .proj-grid, .vid-grid { grid-template-columns: 1fr 1fr; }
-
-        .proj-header { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
-      }
-
-      @media (max-width: 600px) {
-        .wrap { padding: 0 1.2rem; }
-        .nav-inner { padding: 0 1.2rem; }
-        .footer-inner { padding: 0 1.2rem; }
-        .nav-links { gap: 1.2rem; }
-        .nav-links li:nth-child(n+4) { display: none; }
-        .proj-grid, .vid-grid { grid-template-columns: 1fr; }
-        section { padding: 4rem 0; }
-        .hero-stats { gap: 1.8rem; }
-      }
-    </style>
-  </head>
-
-  <body>
-
-    <!-- ═══ NAV ═══ -->
-    <nav id="nav">
-      <div class="nav-inner">
-        <span class="nav-logo">DAYYAN</span>
-        <ul class="nav-links">
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#youtube">YouTube</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-        <button id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☀</button>
-      </div>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dayyan Wani: Collected Works</title>
+  <meta name="description" content="14. From Kashmir. I build apps, put them out, and move on to the next thing. A shelf of my apps, websites and recordings.">
+  <meta name="theme-color" content="#f2ede2">
+  <link rel="canonical" href="https://www.dayyanwani.com/">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://www.dayyanwani.com/">
+  <meta property="og:title" content="Dayyan Wani: Collected Works">
+  <meta property="og:description" content="14. From Kashmir. I build apps, put them out, and move on to the next thing.">
+  <meta property="og:image" content="https://www.dayyanwani.com/assets/valley.webp">
+  <meta property="og:image:alt" content="An engraving of a boat on a lake in Kashmir">
+  <link rel="icon" href="assets/press.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&amp;family=IM+Fell+English+SC&amp;family=Libre+Caslon+Display&amp;family=Libre+Caslon+Text&amp;display=swap">
+  <link rel="stylesheet" href="css/press.css">
+  <link rel="stylesheet" href="css/binding.css">
+  <link rel="stylesheet" href="css/shelf.css">
+  <link rel="stylesheet" href="css/editions.css">
+  <link rel="stylesheet" href="css/chapters.css">
+  <link rel="stylesheet" href="css/finale.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Person","name":"Dayyan Wani","url":"https://www.dayyanwani.com/","sameAs":["https://github.com/dayyanw","https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ"]}
+  </script>
+  <script defer src="js/press.js"></script>
+  <script defer src="js/passage.js"></script>
+  <script defer src="js/garden.js"></script>
+  <script defer src="js/editions.js"></script>
+  <script defer src="js/shelf.js"></script>
+  <script defer src="js/rift.js"></script>
+  <script defer src="js/collage.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contents">Skip to contents</a>
+  <header class="mast paper">
+    <a class="brand caps" href="#title">Dayyan Wani</a>
+    <nav class="caps" aria-label="Book navigation">
+      <a href="#contents">Contents</a> · <a href="#projects">Shelf</a> · <a href="#youtube">Recordings</a> · <a href="#contact">Correspondence</a>
     </nav>
-
-    <!-- ═══ HERO ═══ -->
-    <section id="hero">
-      <div class="wrap">
-        <div class="hero-grid">
-
-          <div class="hero-left">
-            <div class="hero-tag">
-              <span class="hero-tag-dot"></span>
-              Open to collabs
+    <span class="ribbon" aria-hidden="true"></span>
+  </header>
+  <main>
+    <div id="title" class="passage">
+      <div class="stage paper">
+        <div class="desk">
+          <div class="edition caps">Vol. I<span>MMXXVI</span></div>
+          <blockquote class="intro">14. From Kashmir. I build apps, put them out, and move on to the next thing.<cite>— Dayyan Wani</cite></blockquote>
+          <a class="entry" href="#contents">Scroll to open <span aria-hidden="true">↓</span></a>
+          <div class="binding">
+            <div class="stock" aria-hidden="true"><i></i></div>
+            <section class="board hinge" aria-labelledby="name">
+              <div class="jacket cloth recto">
+                <div class="tooling">
+                  <p>The Collected Works <em>of</em></p>
+                  <h1 id="name">Dayyan <br>Wani</h1>
+                  <img src="assets/device.svg" width="300" height="162" alt="">
+                  <span>Kashmir · MMXXVI</span>
+                </div>
+              </div>
+              <div class="verso endpaper" aria-hidden="true"></div>
+            </section>
+            <div class="hinge fly" aria-hidden="true">
+              <div class="recto endpaper"></div><div class="verso paper"><span class="flower second"></span></div>
             </div>
-
-            <h1 class="hero-name">
-              DAYYAN<br>
-              <span class="hero-name-italic">Wani</span>
-            </h1>
-
-            <p class="hero-line">
-              14. From Kashmir. I build apps, put them out, and move on to the next thing.
-            </p>
-
-            <div class="hero-actions">
-              <a href="#projects" class="btn btn-solid">See My Work</a>
-              <a href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ" target="_blank" rel="noopener" class="btn btn-ghost">YouTube ↗</a>
+            <div class="hinge fly" aria-hidden="true">
+              <div class="recto paper"><span class="half-title">The Collected Works</span></div>
+              <div class="verso paper"><img src="assets/device.svg" width="300" height="162" alt=""></div>
             </div>
-
-            <div class="hero-stats">
-              <div>
-                <div class="stat-n">14</div>
-                <div class="stat-l">Years old</div>
-              </div>
-              <div>
-                <div class="stat-n">∞</div>
-                <div class="stat-l">Projects</div>
-              </div>
-              <div>
-                <div class="stat-n">∞</div>
-                <div class="stat-l">Ideas</div>
-              </div>
+            <div class="hinge fly" aria-hidden="true">
+              <div class="recto paper"><span class="caps">Vol. I</span><strong>Dayyan Wani</strong><span class="flower"></span></div>
+              <div class="verso paper dedication"><img src="assets/device.svg" width="300" height="162" alt=""><blockquote>14. From Kashmir. I build apps, put them out, and move on to the next thing.<cite>— Dayyan Wani</cite></blockquote><small class="caps">Kashmir · MMXXVI</small></div>
             </div>
           </div>
-
-          <div class="hero-photo-wrap">
-            <div class="hero-photo">
-              <img
-                src="https://yt3.googleusercontent.com/uJK1tde3o_dsZENag9nsu_V-y3VazCfIW4xLcc9eq-5wLZSRjlR4SYzRRRNzJbSBMOPScVzdBnU=s900-c-k-c0x00ffffff-no-rj"
-                alt="Dayyan Wani"
-                loading="eager"
-              />
-            </div>
-            <div class="hero-badge">Dayyan Wanii</div>
-          </div>
-
         </div>
+        <section id="contents" class="contents paper page" aria-labelledby="index-title" tabindex="-1">
+          <div class="running caps"><span>The Collected Works</span><span>Contents</span></div>
+          <div class="index-body">
+            <h2 id="index-title">Contents <span class="flower second" aria-hidden="true"></span></h2>
+            <ol>
+              <li><a href="#about"><span>I.</span>About<i></i>3</a></li>
+              <li><a href="#projects"><span>II.</span>The Shelf<i></i>5</a></li>
+              <li><a href="#portrait"><span>III.</span>Piece by Piece<i></i>23</a></li>
+              <li><a href="#youtube"><span>IV.</span>Recordings<i></i>25</a></li>
+              <li><a href="#skills"><span>V.</span>Craft &amp; the Present<i></i>29</a></li>
+              <li><a href="#contact"><span class="flower" aria-hidden="true"></span>Correspondence<i></i>33</a></li>
+            </ol>
+          </div>
+          <div class="folio"><span>ii</span><a href="#about">About →</a></div>
+        </section>
+      </div>
+    </div>
+    <section class="page paper about" id="about" aria-labelledby="about-title">
+      <div class="running caps"><span>The Collected Works — Chapter I</span><span>About</span></div>
+      <div class="about-body">
+        <div class="garden"><h2 id="about-title">14. From Kashmir.<br><em>Always building.</em></h2></div>
+        <div class="about-text">
+          <div class="story">
+            <p class="drop">I <span>started making</span> stuff on the internet because I had ideas and couldn't find anyone else building them. So I figured it out myself.</p>
+            <p>Right now I'm shipping. Zenith and Pantrio AI are out on the App Store, Vow is out too, and I keep building websites on the side.</p>
+            <p>I film what I make on YouTube too. Still growing, but it's real.</p>
+          </div>
+          <aside><dl><dt>Status</dt><dd>Open to collabs</dd><dt>Location</dt><dd>Kashmir, India</dd><dt>Age</dt><dd>14</dd><dt>Building</dt><dd>Apps &amp; websites</dd></dl><a class="link" href="https://github.com/dayyanw">@dayyanw ↗</a></aside>
+        </div>
+      </div>
+      <div class="folio"><span>3</span><a href="#projects">The Shelf →</a></div>
+    </section>
+    <section id="projects" class="page paper library" aria-labelledby="shelf-title">
+      <div class="running caps"><span>The Collected Works — Chapter II</span><span>Projects</span></div>
+      <div class="shelf-heading"><h2 id="shelf-title">The Shelf</h2><p>Apps and websites I've put out.</p></div>
+      <div class="shelf-ui" hidden>
+        <div class="years" role="group" aria-label="Browse by year"><button>2024</button><button>2025</button><button>2026</button></div>
+        <div class="shelf-scroll"><div class="shelf"></div></div>
+        <div class="catalog-nav">
+          <button aria-label="Previous cover">←</button><button class="selection" aria-live="polite"></button><button aria-label="Next cover">→</button>
+        </div>
+        <p class="year-note" role="status"></p>
+      </div>
+      <div class="catalog">
+        <article id="info" data-year="2024" data-title="info.me" data-binding="linen">
+          <div class="leaf"><p class="caps">Website · 2024</p><h3>info.me</h3>
+            <p>A website I made to document my own life timeline. Has a star on GitHub — which means at least one person found it interesting.</p>
+            <p class="tags">CSS · Personal</p><a class="link" href="https://github.com/dayyanw/info.me" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <figure><svg class="engraving" role="img" aria-label="Quill and timeline scroll"><use href="assets/marks.svg#info"/></svg><figcaption>Plate I. <em>info.me, a timeline</em></figcaption></figure>
+        </article>
+        <article id="mg" data-year="2026" data-title="MG-1" data-binding="ink">
+          <div class="leaf"><p class="caps">Support site · 2026</p><h3>MG-1</h3>
+            <p>Habit tracking app focused on productivity, routines, and goals. Info and support site built with Next.js.</p>
+            <p class="tags">Next.js · TypeScript</p><a class="link" href="https://github.com/dayyanw/mg-1-web" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <figure><svg class="engraving" role="img" aria-label="Engraved pocket watch"><use href="assets/marks.svg#mg"/></svg><figcaption>Plate II. <em>MG-1, a pocket watch</em></figcaption></figure>
+        </article>
+        <article id="zenith" data-year="2026" data-title="Zenith" data-binding="pearl">
+          <div class="leaf"><p class="caps">iOS app · 2026</p><h3>Zenith: AI Fitness Coach</h3>
+            <p>An AI fitness coach, workout planner and calorie counter. Tell it your goal, your equipment and the days you can train, and it builds your weekly workouts and meal plan, then adjusts them as you progress.</p>
+            <p class="tags">iOS · AI · Fitness</p><a class="link" href="https://apps.apple.com/us/app/zenith-ai-fitness-coach/id6763857472" target="_blank" rel="noopener">Read it in the App Store ↗</a></div>
+          <figure><div class="phones">
+            <img src="assets/apps/zenith-shot1.webp" alt="Zenith dashboard with calorie and nutrition targets" width="414" height="900" loading="lazy">
+            <img src="assets/apps/zenith-shot2.webp" alt="A six-exercise leg day workout" width="414" height="900" loading="lazy">
+            <img src="assets/apps/zenith-shot3.webp" alt="Dinner suggestion with calories and food log" width="414" height="900" loading="lazy">
+          </div><figcaption>Plate III. <em>Zenith, iOS</em></figcaption></figure>
+        </article>
+        <article id="pantrio" data-year="2026" data-title="Pantrio AI" data-binding="coal">
+          <div class="leaf"><p class="caps">iOS app · 2026</p><h3>Pantrio AI</h3>
+            <p>Scan your fridge, get recipes. Point your camera at what's in your fridge or pantry and it turns the ingredients you already own into recipes. Built it because I kept throwing away food and didn't know what to cook.</p>
+            <p class="tags">iOS · AI · Food</p><a class="link" href="https://apps.apple.com/us/app/pantrio-ai-recipes/id6763900379" target="_blank" rel="noopener">Read it in the App Store ↗</a></div>
+          <figure><div class="phones">
+            <img src="assets/apps/pantrio-shot1.webp" alt="Pantrio camera scanning ingredients" width="416" height="900" loading="lazy">
+            <img src="assets/apps/pantrio-shot2.webp" alt="Pantry scan history and saved recipes" width="416" height="900" loading="lazy">
+            <img src="assets/apps/pantrio-shot3.webp" alt="Pancake recipes in Discover" width="416" height="900" loading="lazy">
+          </div><figcaption>Plate IV. <em>Pantrio AI, iOS</em></figcaption></figure>
+        </article>
+        <article id="vow" data-year="2026" data-title="Vow" data-binding="ash">
+          <div class="leaf"><p class="caps">iOS app · 2026</p><h3>Vow: Screen Time &amp; App Blocker</h3>
+            <p>Less scrolling. More follow-through. An app blocker, focus timer and daily planner in one. Block distracting apps and sites, protect time for what matters, and see the commitments you keep.</p>
+            <p class="tags">iOS · Focus · Screen Time</p><a class="link" href="https://apps.apple.com/us/app/vow-screen-time-app-blocker/id6804716138" target="_blank" rel="noopener">Read it in the App Store ↗</a></div>
+          <figure><div class="phones">
+            <img src="assets/apps/vow-shot1.webp" alt="Vow’s blank task list for today" width="416" height="900" loading="lazy">
+            <img src="assets/apps/vow-shot2.webp" alt="Weekly progress, goals and routines" width="416" height="900" loading="lazy">
+            <img src="assets/apps/vow-shot3.webp" alt="Dark focus timer set to fifteen minutes" width="416" height="900" loading="lazy">
+          </div><figcaption>Plate V. <em>Vow, iOS</em></figcaption></figure>
+        </article>
+        <article id="assembly" data-year="2026" data-title="Step by Step Assembly" data-binding="linen">
+          <div class="leaf"><p class="caps">Website · 2026</p><h3>Step by Step Assembly</h3>
+            <p>Free animated 3D assembly instructions for IKEA furniture. About 190 guides, including MALM, KALLAX, BILLY, PAX and HEMNES. You can replay, slow down and rotate every step of the manual.</p>
+            <p class="tags">Web · 3D · three.js</p><a class="link" href="https://stepbystepassembly.com" target="_blank" rel="noopener">Visit ↗</a></div>
+          <figure><div class="manual">
+            <img src="assets/plates/sbs.webp" width="1200" height="750" loading="lazy" alt="Step by Step Assembly home page">
+            <img src="assets/plates/sbs-guide.webp" width="1200" height="750" loading="lazy" alt="A furniture assembly guide">
+          </div><figcaption>Plate VI. <em>Home page and assembly guide</em></figcaption></figure>
+        </article>
+        <article id="study" data-year="2026" data-title="100x.study" data-binding="ink">
+          <div class="leaf"><p class="caps">Website · 2026</p><h3>100x.study</h3>
+            <p>Free SAT, PSAT, ACT, JEE Main and NEET practice questions with step-by-step explanations. Practise by topic, build custom sets, take timed tests in the real exam format.</p>
+            <p class="tags">Web · Education · Next.js</p><a class="link" href="https://100x.study" target="_blank" rel="noopener">Visit ↗</a></div>
+          <figure><img src="assets/plates/study.webp" width="1200" height="750" loading="lazy" alt="100x.study practice site"><figcaption>Plate VII. <em>100x.study, home page</em></figcaption></figure>
+        </article>
+        <article id="scene" data-year="2026" data-title="SceneDub" data-binding="pearl">
+          <div class="leaf"><p class="caps">Website · 2026</p><h3>SceneDub</h3>
+            <p>Dub movie scenes with your own voice, and turn audio or video into text, SRT and VTT subtitles.</p>
+            <p class="tags">Web · Audio · AI</p><a class="link" href="https://scenedub.com" target="_blank" rel="noopener">Visit ↗</a></div>
+          <figure><img src="assets/plates/scenedub.webp" width="1200" height="750" loading="lazy" alt="SceneDub dubbing and transcription site"><figcaption>Plate VIII. <em>SceneDub, home page</em></figcaption></figure>
+        </article>
+      </div>
+      <p class="workshop"><span class="caps">In the workshop</span> A Roblox game. Forthcoming.</p>
+      <div class="folio"><span>5</span><a href="#portrait">Piece by Piece →</a></div>
+    </section>
+    <div class="tear" aria-hidden="true" hidden><div class="rip"></div></div>
+    <section class="page cloth portrait" id="portrait" aria-labelledby="piece-title">
+      <div class="running caps"><span>The Collected Works — Chapter III</span><span>Portrait</span></div>
+      <div class="stamp">
+        <div class="stamp-copy"><h2 id="piece-title">Piece<br><em>by Piece</em></h2><p>One builder, many books.</p><a class="link" href="https://github.com/dayyanw">@dayyanw ↗</a></div>
+        <div class="mosaic" role="img" aria-label="Dayyan Wani’s portrait interwoven with his apps, websites and logos"><img class="remote" src="https://avatars.githubusercontent.com/u/192225073?v=4&amp;s=640" alt="" width="640" height="640" loading="lazy"></div>
+        <span class="denomination">26</span>
+      </div>
+      <div class="folio"><span>23</span><a href="#youtube">Recordings →</a></div>
+    </section>
+    <section class="page paper records" id="youtube" aria-labelledby="record-title">
+      <div class="running caps"><span>The Collected Works — Chapter IV</span><span>YouTube</span></div>
+      <div class="record-intro">
+        <div><h2 id="record-title">Recordings</h2><a class="link" href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ" target="_blank" rel="noopener">Dayyan Wanii on YouTube ↗</a></div>
+        <p class="drop">I <span>document what</span> I make — tutorials, build logs, and anything I think is worth sharing. Still growing, but the content is real.</p>
+      </div>
+      <div class="listening">
+      <div class="record-index caps"><span>DW · Moving pictures</span><span>33 ⅓ RPM</span><span>Play on YouTube ↗</span></div>
+      <div class="turntable" hidden>
+        <div class="plinth">
+          <div class="dust-lid" aria-hidden="true"></div>
+          <div class="platter" aria-hidden="true"><div class="mat"></div><div class="landing"></div></div>
+          <div class="arm-base" aria-hidden="true">
+            <svg viewBox="0 0 100 300" class="tonearm" fill="none" stroke="#211f1b" stroke-width="2">
+              <path d="M53 46V188Q53 210 34 226L17 242" stroke-width="13"/>
+              <path d="M53 46V188Q53 210 34 226L17 242" stroke="#c6baa0" stroke-width="9"/>
+              <path d="M50 46V188Q50 210 31 224L14 240" stroke="#fff9e7"/>
+              <path fill="#777064" d="M36 6H70V46H36Z"/><path stroke-width="27" stroke-dasharray="1 3" d="M53 9V40"/>
+              <circle cx="53" cy="60" r="26" fill="#b3a994"/><circle cx="53" cy="60" r="20" fill="#38342e"/><circle cx="53" cy="60" r="9" fill="#d5c7a8"/><path d="M49 56L57 64"/>
+              <g transform="translate(21 239) rotate(35)"><path d="M0 25V44" stroke-width="4"/><path fill="#39352e" d="M-12 -8H13V35H-12Z"/><path stroke="#e3dabc" d="M-7 0H8M-7 6H8M-7 12H8M-7 18H8"/><path d="M13 2H31" stroke-width="5"/></g>
+            </svg>
+          </div>
+          <button class="rpm" type="button" aria-label="45 RPM" aria-pressed="false"><span>33</span><i></i><span>45</span></button>
+          <div class="maker caps" aria-hidden="true">DW <small>№ 25</small></div>
+        </div>
+        <p class="now-playing" aria-live="polite">Choose a recording</p>
+      </div>
+      <div class="rack"><div class="record-wall">
+        <a href="https://www.youtube.com/watch?v=Ebg_ElcAj5Y" target="_blank" rel="noopener">
+          <div class="album"><i aria-hidden="true">I</i><div class="sleeve"><span class="caps">Nº 01 · 3:24</span><img class="remote" src="https://img.youtube.com/vi/Ebg_ElcAj5Y/hqdefault.jpg" alt="Self-playing piano build" width="480" height="360" loading="lazy"><h3>Making a Piano that Plays Itself</h3></div></div>
+          <p>Built a self-playing piano — with one button, it does what a normal piano can't. Hardware + software mixed together.</p>
+        </a>
+        <a href="https://www.youtube.com/watch?v=P5ErEpQ1wBA" target="_blank" rel="noopener">
+          <div class="album"><i aria-hidden="true">II</i><div class="sleeve"><span class="caps">Nº 02 · 4:11</span><img class="remote" src="https://img.youtube.com/vi/P5ErEpQ1wBA/hqdefault.jpg" alt="Face tracking robot build" width="480" height="360" loading="lazy"><h3>Face Tracking Robot Build Goes Wrong</h3></div></div>
+          <p>Two servos, an Arduino UNO, and my face. It didn't work perfectly. That's kind of the point.</p>
+        </a>
+        <a href="https://www.youtube.com/watch?v=SdaRcKURWvc" target="_blank" rel="noopener">
+          <div class="album"><i aria-hidden="true">III</i><div class="sleeve"><span class="caps">Nº 03 · 6:47</span><img class="remote" src="https://img.youtube.com/vi/SdaRcKURWvc/hqdefault.jpg" alt="YouTube Shorts experiment" width="480" height="360" loading="lazy"><h3>I Tried YouTube Shorts for a Week (13 year old)</h3></div></div>
+          <p>My honest experiment trying to grow, make money, face the real grind, and see if Shorts can actually work.</p>
+        </a>
+      </div></div>
+      <div class="track-controls" hidden><button aria-label="Previous record">←</button><span class="caps" aria-live="polite">Side I / III</span><button aria-label="Next record">→</button></div>
+      <p class="play-notice" role="status"></p>
+      </div>
+      <div class="folio"><span>25</span><a href="#skills">Craft &amp; the Present →</a></div>
+    </section>
+    <section id="skills" class="cloth craft" aria-labelledby="craft-title">
+      <div class="page">
+        <div class="running caps"><span>The Collected Works — Chapter V</span><span>Skills</span></div>
+        <h2 id="craft-title">Craft <em>&amp; the Present</em></h2>
+        <div class="craft-layout">
+          <div class="lists"><div class="register"><h3 class="caps">The composing stick</h3>
+            <div class="type-case" aria-hidden="true"><div class="drawer"></div><div class="stick"></div></div>
+            <ul class="levels">
+              <li>AI &amp; Prompting <span aria-label="5 out of 5">●●●●●</span></li><li>UI Design <span aria-label="4 out of 5">●●●●○</span></li>
+              <li>App Building <span aria-label="4 out of 5">●●●●○</span></li><li>Git &amp; GitHub <span aria-label="4 out of 5">●●●●○</span></li>
+              <li>Video Editing <span aria-label="3 out of 5">●●●○○</span></li><li>Research <span aria-label="5 out of 5">●●●●●</span></li>
+              <li>Problem Solving <span aria-label="5 out of 5">●●●●●</span></li><li>Shipping Things <span aria-label="4 out of 5">●●●●○</span></li>
+            </ul>
+          </div>
+          <div class="present"><h3 class="caps">This week</h3>
+            <ul><li>Pushing updates to Zenith and Pantrio AI</li><li>Building websites</li><li>Filming a new YouTube video</li><li>Reading about stuff unrelated to code</li><li>Figuring out what to build next</li></ul>
+          </div></div>
+          <div class="specimen">
+            <div class="particle-print" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="3"><path d="M120 77Q72 40 22 51V173Q70 158 120 191Q170 158 218 173V51Q168 40 120 77V191M22 64L11 68V188Q68 173 120 199Q172 173 229 188V68L218 64M33 86Q70 81 105 101M33 100Q70 95 105 115M33 114Q70 109 105 129M135 101Q170 81 207 86M135 115Q170 95 207 100M135 129Q170 109 207 114"/></svg><canvas></canvas></div>
+            <div class="plate-caption caps" aria-hidden="true">Fig. V · The book</div>
+            <div class="proofs" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="folio"><span>29</span><a href="#contact">Correspondence →</a></div>
       </div>
     </section>
-
-    <!-- ═══ ABOUT ═══ -->
-    <section id="about">
-      <div class="wrap">
-        <div class="about-grid">
-
-          <div>
-            <span class="eyebrow">About</span>
-            <h2 class="section-h">14. From Kashmir.<br>Always building.</h2>
-            <p class="about-body">
-              I started making stuff on the internet because I had ideas and couldn't find anyone else building them. So I figured it out myself.<br><br>
-              Right now I'm working on <b>Pantrio AI</b> — an app that scans your fridge and tells you what to cook. Before that I built habit trackers, image search engines, and a bunch of other things that live on my GitHub.<br><br>
-              I film what I make on YouTube too. Still growing, but it's real.
-            </p>
-          </div>
-
-          <div>
-            <span class="eyebrow">Quick facts</span>
-            <div class="info-card">
-              <div class="info-row">
-                <span class="info-k">Status</span>
-                <span class="info-v" style="color: var(--green)">● Open to collab</span>
-              </div>
-              <div class="info-row">
-                <span class="info-k">Location</span>
-                <span class="info-v">Kashmir, India</span>
-              </div>
-              <div class="info-row">
-                <span class="info-k">Age</span>
-                <span class="info-v">14</span>
-              </div>
-              <div class="info-row">
-                <span class="info-k">Building</span>
-                <span class="info-v">Pantrio AI</span>
-              </div>
-            </div>
-
-            <!-- GitHub Card -->
-            <a href="https://github.com/dayyanw" target="_blank" rel="noopener" class="gh-card">
-              <div class="gh-card-top">
-                <div class="gh-avatar">
-                  <img src="https://avatars.githubusercontent.com/u/192225073?v=4" alt="dayyanw" />
-                </div>
-                <div>
-                  <div class="gh-name">Dayyan Wani</div>
-                  <div class="gh-handle">@dayyanw</div>
-                </div>
-              </div>
-              <p class="gh-bio">14yo. Just a curious mind trying to leave a positive impact</p>
-              <div class="gh-stats">
-                <div>
-                  <div class="gh-stat-n">5</div>
-                  <div class="gh-stat-l">Repos</div>
-                </div>
-                <div>
-                  <div class="gh-stat-n">1</div>
-                  <div class="gh-stat-l">Followers</div>
-                </div>
-                <div>
-                  <div class="gh-stat-n">Dec '24</div>
-                  <div class="gh-stat-l">Joined</div>
-                </div>
-              </div>
-              <div class="gh-repos">
-                <div class="gh-repo">
-                  <span class="gh-repo-name">pantrio-web</span>
-                  <span class="gh-repo-desc">— Pantrio AI support site</span>
-                </div>
-                <div class="gh-repo">
-                  <span class="gh-repo-name">mg-1-web</span>
-                  <span class="gh-repo-desc">— MG-1 habit tracker site</span>
-                </div>
-                <div class="gh-repo">
-                  <span class="gh-repo-name">info.me</span>
-                  <span class="gh-repo-desc">— My life timeline</span>
-                </div>
-              </div>
-            </a>
-          </div>
-
-        </div>
+    <div class="ink-break" aria-hidden="true"><div></div></div>
+    <section id="contact" class="paper correspondence" aria-labelledby="contact-title">
+      <div class="mail-run"><div id="letter" tabindex="-1"></div><div class="page mail-stage">
+      <canvas class="ledger" aria-hidden="true"></canvas>
+      <div class="running caps"><span>The Collected Works</span><span>Correspondence</span></div>
+      <div class="packet">
+      <div class="postcard">
+        <div class="letter-panel"><div class="letter-face paper"><h2 id="contact-title">Say hi.<br><em>I reply.</em></h2><p class="drop">G<span>ot something</span> to say, an idea to bounce, or a project you want help on — reach out. I check everything.</p></div><div class="letter-reverse paper" aria-hidden="true"></div></div>
+        <div class="letter-panel"><address class="letter-face paper">
+          <div class="postmark" aria-hidden="true"><span>Kashmir<br>MMXXVI</span><img src="assets/valley.webp" width="1024" height="1200" alt="" loading="lazy"></div>
+          <a href="mailto:dayyanwani765@gmail.com">dayyanwani765@gmail.com</a>
+          <a href="https://github.com/dayyanw">github.com/dayyanw ↗</a><a href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ">Dayyan Wanii ↗</a>
+        </address><div class="letter-reverse paper" aria-hidden="true"></div></div>
       </div>
+      <div class="envelope">
+        <div class="pocket" aria-hidden="true"><div class="fold"></div></div>
+        <div class="lid" aria-hidden="true"></div>
+        <a href="#letter" class="seal" aria-label="Break the seal and open the letter"><span>DW</span><span>DW</span></a>
+        <span class="caps">Break the seal</span>
+      </div>
+      </div>
+      <div class="folio"><span>33</span><a href="#colophon">Colophon →</a></div>
+      </div></div>
+      <div id="colophon" class="closing"><div class="page last-stage">
+      <div class="running caps"><span>The Collected Works</span><span>Colophon</span></div>
+      <div class="last-book"><footer class="paper">
+        <h3 class="caps"><span class="flower second" aria-hidden="true"></span>Colophon</h3>
+        <p>Set in Libre Caslon Text &amp; Display, with IM Fell English &amp; Flowers.<br>The Fell Types are digitally reproduced by Igino Marini, <a href="https://www.iginomarini.com/">www.iginomarini.com</a>.<br>Hand-set in HTML, CSS &amp; JS. Printed on the web, Kashmir, 2026. Hosted on Render.</p>
+        <p>© 2026 Dayyan Wani · <a href="mailto:dayyanwani765@gmail.com">Open to collabs</a></p>
+      </footer>
+      <div class="back-board" aria-hidden="true"><div class="recto endpaper"></div><div class="verso cloth"><img loading="lazy" src="assets/device.svg" width="300" height="162" alt=""><span class="caps">Kashmir · MMXXVI</span></div></div></div>
+      <div class="folio"><span>Finis</span><a href="#title">Title page ↑</a></div>
+      </div></div>
     </section>
-
-    <!-- ═══ PROJECTS ═══ -->
-    <section id="projects">
-      <div class="wrap">
-        <div class="proj-header">
-          <div>
-            <span class="eyebrow">Projects</span>
-            <h2 class="section-h">Stuff I made</h2>
-          </div>
-          <a href="https://github.com/dayyanw" target="_blank" rel="noopener" class="btn btn-ghost">All on GitHub ↗</a>
-        </div>
-
-        <!-- Code / App projects -->
-        <div class="proj-grid" id="projGrid"></div>
-
-        <!-- YouTube videos -->
-        <div class="vid-divider">
-          <div class="vid-divider-line"></div>
-          <div class="vid-divider-label">Videos</div>
-          <div class="vid-divider-line"></div>
-        </div>
-
-        <div class="vid-grid" id="vidGrid"></div>
-      </div>
-    </section>
-
-    <!-- ═══ SKILLS ═══ -->
-    <section id="skills">
-      <div class="wrap">
-        <div class="skills-grid">
-
-          <div>
-            <span class="eyebrow">Skills</span>
-            <h2 class="section-h">What I'm<br>actually good at</h2>
-            <div class="skill-list" id="skillList"></div>
-          </div>
-
-          <div>
-            <span class="eyebrow">Right now</span>
-            <h2 class="section-h">What I'm<br>up to</h2>
-            <div class="now-box">
-              <div class="now-label">This week</div>
-              <div class="now-item">Pushing updates to Pantrio AI</div>
-              <div class="now-item">Filming a new YouTube video</div>
-              <div class="now-item">Reading about stuff unrelated to code</div>
-              <div class="now-item">Figuring out what to build next</div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ YOUTUBE ═══ -->
-    <section id="youtube">
-      <div class="wrap">
-        <div class="yt-grid">
-
-          <div>
-            <span class="eyebrow">YouTube</span>
-            <h2 class="section-h">Watch me<br>build things</h2>
-            <p class="yt-body">
-              I document what I make — tutorials, build logs, and anything I think is worth sharing. Still growing, but the content is real.
-            </p>
-            <a href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ" target="_blank" rel="noopener" class="yt-channel-link">
-              <div class="yt-ava">
-                <img src="https://yt3.googleusercontent.com/uJK1tde3o_dsZENag9nsu_V-y3VazCfIW4xLcc9eq-5wLZSRjlR4SYzRRRNzJbSBMOPScVzdBnU=s900-c-k-c0x00ffffff-no-rj" alt="Channel avatar" />
-              </div>
-              <div class="yt-meta">
-                <div class="yt-cname">Dayyan Wanii</div>
-                <div class="yt-sub">youtube.com</div>
-              </div>
-              <div class="yt-sub-btn">Subscribe</div>
-            </a>
-          </div>
-
-          <a href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ" target="_blank" rel="noopener">
-            <div class="yt-visual">
-              <div class="yt-visual-bg"></div>
-              <img
-                class="yt-visual-photo"
-                src="https://yt3.googleusercontent.com/uJK1tde3o_dsZENag9nsu_V-y3VazCfIW4xLcc9eq-5wLZSRjlR4SYzRRRNzJbSBMOPScVzdBnU=s900-c-k-c0x00ffffff-no-rj"
-                alt=""
-              />
-              <div class="yt-play-outer">
-                <div class="yt-play-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-                </div>
-                <span class="yt-visit-text">Visit Channel ↗</span>
-              </div>
-            </div>
-          </a>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ CONTACT ═══ -->
-    <section id="contact">
-      <div class="wrap">
-        <div class="contact-grid">
-
-          <div>
-            <span class="eyebrow">Contact</span>
-            <h2 class="section-h">Say hi.<br>I reply.</h2>
-            <p class="contact-body">
-              Got something to say, an idea to bounce, or a project you want help on — reach out. I check everything.
-            </p>
-          </div>
-
-          <div>
-            <div class="contact-list">
-              <a href="mailto:dayyanwani765@gmail.com" class="contact-row">
-                <div class="c-icon">✉</div>
-                <div>
-                  <div class="c-lbl">Email</div>
-                  <div class="c-val">dayyanwani765@gmail.com</div>
-                </div>
-              </a>
-              <a href="tel:+917780929315" class="contact-row">
-                <div class="c-icon">☏</div>
-                <div>
-                  <div class="c-lbl">Phone</div>
-                  <div class="c-val">+91 77809 29315</div>
-                </div>
-              </a>
-              <a href="https://github.com/dayyanw" target="_blank" rel="noopener" class="contact-row">
-                <div class="c-icon">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.755-1.335-1.755-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
-                </div>
-                <div>
-                  <div class="c-lbl">GitHub</div>
-                  <div class="c-val">github.com/dayyanw</div>
-                </div>
-              </a>
-              <a href="https://www.youtube.com/channel/UCYA3tu-P7Tcr1xZ-uWc5LGQ" target="_blank" rel="noopener" class="contact-row">
-                <div class="c-icon" style="color:#ff0000">▶</div>
-                <div>
-                  <div class="c-lbl">YouTube</div>
-                  <div class="c-val">Dayyan Wanii</div>
-                </div>
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══ FOOTER ═══ -->
-    <footer>
-      <div class="footer-inner">
-        <span class="footer-left">© 2025 Dayyan Wani — HTML / CSS / JS</span>
-        <span class="footer-right">14yo builder · India</span>
-      </div>
-    </footer>
-
-
-    <script>
-      /* ── THEME TOGGLE ── */
-      const themeBtn = document.getElementById('themeBtn');
-      const root = document.documentElement;
-
-      const saved = localStorage.getItem('dw-theme') || 'dark';
-      root.setAttribute('data-theme', saved);
-      themeBtn.textContent = saved === 'dark' ? '☀' : '☾';
-
-      themeBtn.addEventListener('click', () => {
-        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        themeBtn.textContent = next === 'dark' ? '☀' : '☾';
-        localStorage.setItem('dw-theme', next);
-      });
-
-      /* ── ACTIVE NAV ON SCROLL ── */
-      const navLinks = document.querySelectorAll('.nav-links a');
-      const targets  = document.querySelectorAll('section[id]');
-
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            navLinks.forEach(l => l.classList.remove('active'));
-            const lk = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
-            if (lk) lk.classList.add('active');
-          }
-        });
-      }, { threshold: 0.35 });
-
-      targets.forEach(t => io.observe(t));
-
-      /* ── PROJECTS ── */
-      /* ── CODE / APP PROJECTS ── */
-      const PROJECTS = [
-        {
-          idx: '01',
-          title: 'Pantrio AI',
-          desc:  'Scan your fridge, get recipes. AI-powered ingredient scanning app on the App Store. Built it because I kept throwing away food and didn\'t know what to cook.',
-          tags:  ['iOS App', 'AI', 'App Store'],
-          href:  'https://apps.apple.com/us/app/pantrio-ai/id6763900379',
-          visual: `
-            <div style="width:100%;height:100%;background:#1c1007;display:flex;align-items:center;justify-content:center;">
-              <img
-                src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ed/2a/2c/ed2a2c42-769f-b81f-de42-eae7fd745dad/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/200x200bb.jpg"
-                alt="Pantrio AI"
-                style="width:72px;height:72px;border-radius:18px;box-shadow:0 6px 28px rgba(0,0,0,0.55);display:block;"
-                onerror="this.style.display='none'"
-              />
-            </div>`,
-        },
-        {
-          idx: '02',
-          title: 'MG-1',
-          desc:  'Habit tracking app focused on productivity, routines, and goals. Info and support site built with Next.js.',
-          tags:  ['Next.js', 'TypeScript'],
-          href:  'https://github.com/dayyanw/mg-1-web',
-          visual: `
-            <div style="width:100%;height:100%;background:linear-gradient(135deg,#061412 0%,#0c2420 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.3rem;">
-              <span style="font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:0.1em;color:#2dd4bf;line-height:1;text-shadow:0 0 30px rgba(45,212,191,0.3)">MG-1</span>
-              <span style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(45,212,191,0.45)">Habit Tracker</span>
-            </div>`,
-        },
-        {
-          idx: '03',
-          title: 'info.me',
-          desc:  'A website I made to document my own life timeline. Has a star on GitHub — which means at least one person found it interesting.',
-          tags:  ['CSS', 'Personal'],
-          href:  'https://github.com/dayyanw/info.me',
-          visual: `
-            <div style="width:100%;height:100%;background:linear-gradient(135deg,#111110 0%,#1e1e1c 100%);display:flex;align-items:center;justify-content:center;">
-              <span style="font-family:'Playfair Display',serif;font-size:2rem;font-style:italic;color:rgba(233,231,225,0.2);letter-spacing:0.04em">info.me</span>
-            </div>`,
-        },
-      ];
-
-      const grid = document.getElementById('projGrid');
-      PROJECTS.forEach(p => {
-        const a = document.createElement('a');
-        a.className = 'proj-card';
-        a.href = p.href;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.innerHTML = `
-          <div class="proj-visual">${p.visual}</div>
-          <div class="proj-idx">${p.idx}</div>
-          <div class="proj-title">${p.title}</div>
-          <div class="proj-desc">${p.desc}</div>
-          <div class="proj-foot">
-            <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
-            <span class="proj-arrow">↗</span>
-          </div>`;
-        grid.appendChild(a);
-      });
-
-      /* ── YOUTUBE VIDEOS ── */
-      const VIDEOS = [
-        {
-          id:    'Ebg_ElcAj5Y',
-          title: 'Making a Piano that Plays Itself',
-          desc:  'Built a self-playing piano — with one button, it does what a normal piano can\'t. Hardware + software mixed together.',
-          dur:   '3:24',
-        },
-        {
-          id:    'P5ErEpQ1wBA',
-          title: 'Face Tracking Robot Build Goes Wrong',
-          desc:  'Two servos, an Arduino UNO, and my face. It didn\'t work perfectly. That\'s kind of the point.',
-          dur:   '4:11',
-        },
-        {
-          id:    'SdaRcKURWvc',
-          title: 'I Tried YouTube Shorts for a Week (13 year old)',
-          desc:  'My honest experiment trying to grow, make money, face the real grind, and see if Shorts can actually work.',
-          dur:   '6:47',
-        },
-      ];
-
-      const vidGrid = document.getElementById('vidGrid');
-      VIDEOS.forEach(v => {
-        const thumb = `https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`;
-        const url   = `https://www.youtube.com/watch?v=${v.id}`;
-        const a = document.createElement('a');
-        a.className = 'vid-card';
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.innerHTML = `
-          <div class="vid-thumb">
-            <img src="${thumb}" alt="${v.title}" loading="lazy" />
-            <div class="vid-overlay">
-              <div class="vid-play-btn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-            </div>
-            <span class="vid-duration">${v.dur}</span>
-          </div>
-          <div class="vid-body">
-            <div class="vid-title">${v.title}</div>
-            <div class="vid-desc">${v.desc}</div>
-            <div class="vid-footer">
-              <div class="tags"><span class="tag">Video</span></div>
-              <span class="vid-watch">Watch ↗</span>
-            </div>
-          </div>`;
-        vidGrid.appendChild(a);
-      });
-
-      /* ── SKILLS ── */
-      const SKILLS = [
-        { name: 'AI & Prompting',   lvl: 5 },
-        { name: 'UI Design',        lvl: 4 },
-        { name: 'App Building',     lvl: 4 },
-        { name: 'Git & GitHub',     lvl: 4 },
-        { name: 'Video Editing',    lvl: 3 },
-        { name: 'Research',         lvl: 5 },
-        { name: 'Problem Solving',  lvl: 5 },
-        { name: 'Shipping Things',  lvl: 4 },
-      ];
-
-      const sl = document.getElementById('skillList');
-      SKILLS.forEach(s => {
-        const row = document.createElement('div');
-        row.className = 'skill-row';
-        const dots = Array.from({length:5}, (_,i) =>
-          `<div class="dot ${i < s.lvl ? 'lit' : ''}"></div>`
-        ).join('');
-        row.innerHTML = `<span class="skill-name">${s.name}</span><div class="skill-dots">${dots}</div>`;
-        sl.appendChild(row);
-      });
-    </script>
-
-  </body>
+  </main>
+  <dialog aria-label="Project book">
+    <div class="curtain" aria-hidden="true"></div>
+    <div class="reader-bar"><button class="close">Close ×</button><span class="caps" aria-live="polite"></span><div><button aria-label="Previous book">←</button><button aria-label="Next book">→</button></div></div>
+    <div class="bay"></div>
+  </dialog>
+</body>
 </html>
