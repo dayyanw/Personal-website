@@ -207,7 +207,7 @@ const Press = (() => {
     },{rootMargin:'120% 0px'});
     observer.observe(document.querySelector(selector));
   }
-  for (const [section,script] of [['.records','records'],['.craft','particles'],['.correspondence','letter']]) {
+  for (const [section,script] of [['.records','records'],['.craft','particles'],['.correspondence','letter'],['.closing','hand']]) {
     near(section,() => {
       const source = document.createElement('script');
       source.src = `/js/${script}.js`;

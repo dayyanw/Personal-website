@@ -22,7 +22,7 @@
   let state = 'shelf';
   const edition = {
     info: [.89,.62,.18], mg: [.96,.63,.206], zenith: [1.028,.724,.249], pantrio: [.92,.665,.233],
-    vow: [1,.65,.203], assembly: [1.03,.736,.256], study: [.951,.651,.215], scene: [1,.7,.226], kite: [.87,.59,.177]
+    vow: [1,.65,.203], assembly: [1.03,.736,.256], study: [.951,.651,.215], scene: [1,.7,.226]
   };
 
   function makeBook(work,index) {
@@ -37,8 +37,8 @@
     book.style.setProperty('--thickness',`max(44px,calc(var(--height)*${thickness}))`);
     book.style.setProperty('--cover',`calc(var(--height)*${width})`);
     book.style.height = `calc(var(--height)*${height})`;
-    if (work.id !== 'kite') book.setAttribute('aria-haspopup','dialog');
-    book.setAttribute('aria-label',work.id === 'kite' ? 'Preview Roblox, forthcoming' : `Open ${work.querySelector('h3').textContent}, ${year}`);
+    book.setAttribute('aria-haspopup','dialog');
+    book.setAttribute('aria-label',`Open ${work.querySelector('h3').textContent}, ${year}`);
     book.innerHTML = `<span class="socket" aria-hidden="true"></span><span class="volume ${binding}" data-book="${work.id}">
       <span class="spine ${long}">${spine}<strong>${work.id === 'assembly' ? 'Step by Step' : title}</strong><small>${year}</small></span>
       <span class="case" aria-hidden="true"><span class="cover">${front}</span><span class="verso endpaper"></span></span></span>`;
@@ -51,36 +51,92 @@
       work.querySelector('.leaf').prepend(plate);
     }
     book.addEventListener('pointerenter',event => {
-      if (event.pointerType === 'mouse' && state === 'shelf') preview(index,false);
+      if (event.pointerType === 'mouse' && !Press.small.matches && state === 'shelf') preview(index,false);
     });
     book.addEventListener('focus',() => {
       if (state === 'shelf' && book.matches(':focus-visible')) preview(index);
     });
     book.addEventListener('click',event => {
-      if (work.id === 'kite' || (event.detail && Press.small.matches && selected !== index)) preview(index);
+      if (Press.small.matches && selected !== index) preview(index);
       else openBook(index,book);
     });
     shelf.append(book);
     return book;
   }
   const books = works.map(makeBook);
-  const forthcoming = {id:'kite',dataset:{title:'Roblox',year:'—',binding:'linen'}};
-  books.push(makeBook(forthcoming,works.length));
+  const slots = books.map((book,index) => ({book,socket:book.querySelector('.socket'),progress:Number(index === selected)}));
+  let pitch, targetLeft, lastPull, onReady;
+  function place(now) {
+    const small = Press.small.matches;
+    const step = Press.reduced.matches || document.hidden ? 1 : Math.max(0,Math.min(34,now-lastPull))/(onReady ? 200 : 540);
+    lastPull = now;
+    let offset = 0, moving = false;
+    for (const [index,slot] of slots.entries()) {
+      const target = Number(index === selected);
+      slot.progress = Press.clamp(slot.progress+(target ? step : -step));
+      moving ||= slot.progress !== target;
+    }
+    for (const [index,slot] of slots.entries()) {
+      const {book,width,thickness,progress} = slot;
+      const lift = phase(progress,0,.26);
+      const turn = phase(progress,.26,1);
+      const yaw = 90.5-(small ? 91.5 : 95.5)*turn;
+      const radians = yaw*Math.PI/180;
+      const spine = Math.max(0,Math.sin(radians))*thickness;
+      const face = Math.max(0,Math.cos(radians))*width;
+      const gap = (small ? 0 : 14)*turn;
+      const aside = Press.smooth(slots[index-1]?.progress ?? 0)-Press.smooth(slots[index+1]?.progress ?? 0);
+      const hinge = small ? (spine-face)/2+4*aside*(1-turn) : spine+gap;
+      const depth = lift*(width+thickness+18);
+      if (!small) book.style.transform = `translateX(${offset}px)`;
+      const pose = `translate3d(${hinge}px,${-7*lift}%,${depth}px) rotateY(${yaw}deg)`;
+      if (slot.pose !== pose) {
+        slot.pose = pose;
+        book.style.setProperty('--pose',pose);
+      }
+      offset += face+spine+2*gap-thickness;
+    }
+    if (moving) Press.request(place);
+    else if (onReady) {
+      const finish = onReady;
+      onReady = null;
+      finish();
+    }
+  }
+  function measureShelf() {
+    pitch = (books.at(-1).offsetLeft-books[0].offsetLeft)/(books.length-1);
+    for (const slot of slots) {
+      slot.width = slot.socket.offsetWidth;
+      slot.thickness = parseFloat(getComputedStyle(slot.socket).paddingLeft) || slot.book.offsetWidth;
+      if (Press.small.matches) slot.book.style.transform = '';
+    }
+    place(performance.now());
+    center(true);
+  }
   function center(instant = false) {
     const book = books[selected];
-    const left = shelf.offsetLeft + book.offsetLeft + book.querySelector('.socket').offsetWidth/2 - scroller.clientWidth/2;
+    const left = Press.small.matches ? book.offsetLeft-books[0].offsetLeft : shelf.offsetLeft + book.offsetLeft + slots[selected].width/2 - scroller.clientWidth/2;
+    targetLeft = !instant && Math.abs(left-scroller.scrollLeft)>1 ? left : null;
     scroller.scrollTo({left,behavior:instant || Press.reduced.matches ? 'instant' : 'smooth'});
   }
+  function followSnap() {
+    if (!Press.small.matches || !pitch || state !== 'shelf') return;
+    if (targetLeft != null && Math.abs(scroller.scrollLeft-targetLeft)>1) return;
+    targetLeft = null;
+    const nearest = Math.max(0,Math.min(books.length-1,Math.round(scroller.scrollLeft/pitch)));
+    if (nearest !== selected) preview(nearest,false);
+  }
+  scroller.addEventListener('scroll',() => Press.request(followSnap),{passive:true});
+  for (const type of ['pointerdown','touchstart','wheel']) scroller.addEventListener(type,() => { targetLeft = null; },{passive:true});
   function preview(index,scroll = true) {
-    selected = (index+books.length)%books.length;
-    const work = works[selected] ?? forthcoming;
-    const style = books[selected].style;
-    shelf.style.setProperty('--expansion',`calc(${style.getPropertyValue('--cover')} - ${style.getPropertyValue('--thickness')})`);
+    selected = wrap(index);
+    const work = works[selected];
     books.forEach((book,position) => book.classList.toggle('exposed',position === selected));
     years.forEach(tab => tab.setAttribute('aria-pressed',tab.textContent === work.dataset.year));
-    selection.disabled = work === forthcoming;
-    selection.innerHTML = `${work.dataset.title}<span class="caps">${selection.disabled ? 'Forthcoming' : `Open book · ${work.dataset.year}`}</span>`;
+    selection.innerHTML = `${work.dataset.title}<span class="caps">${Press.small.matches ? 'Tap to open' : 'Open book'} · ${work.dataset.year}</span>`;
     note.textContent = '';
+    lastPull = performance.now();
+    Press.request(place);
     if (scroll) center();
   }
   function fit(book) {
@@ -146,10 +202,17 @@
     const across = left*travel-shift*flight*(1-hinge);
     const down = top*travel + 6*pull - 44*lift*travel - 22*arc;
     const scale = 1 + .08*lift*travel - .02*pull;
-    volume.style.transform = `translate(${across}px,${down}px) rotateZ(${-3*travel-2*pull}deg) rotateY(${-10*travel-19*arc}deg) rotateX(${7*travel+8*arc}deg) scale(${(scaleX*travel+flight)*scale},${(scaleY*travel+flight)*scale})`;
     volume.classList.toggle('in-flight',progress < .45);
-    board.style.transform = `rotateY(${-180*hinge}deg) translateZ(${.2+2.8*lift}px)`;
-    sheet.style.transform = `rotateY(${-180*turn}deg) translateZ(${.1+.9*lift}px)`;
+    if (Press.small.matches) {
+      const clearance = 1-.085*flight*(1-phase(progress,.52,.81));
+      volume.style.transform = `translate(${across}px,${top*travel}px) scale(${(scaleX*travel+flight)*clearance},${(scaleY*travel+flight)*clearance})`;
+      board.style.transform = `translateZ(4px) rotateY(${-90*hinge}deg) scaleX(${1-phase(hinge,.96,1)})`;
+      sheet.style.transform = `translateZ(2px) rotateY(${-90*turn}deg) scaleX(${1-phase(turn,.96,1)})`;
+    } else {
+      volume.style.transform = `translate(${across}px,${down}px) rotateZ(${-2*pull}deg) rotateY(${-5*travel-19*arc}deg) rotateX(${8*arc}deg) scale(${(scaleX*travel+flight)*scale},${(scaleY*travel+flight)*scale})`;
+      board.style.transform = `rotateY(${-180*hinge}deg) translateZ(4px)`;
+      sheet.style.transform = `rotateY(${-180*turn}deg) translateZ(2px)`;
+    }
     curtain.style.transform = `translateY(${100*(1-phase(progress,.08,.48))}%)`;
     controls.style.transform = `translate(-50%,${-35*(1-phase(progress,.68,.97))}vh)`;
   }
@@ -189,19 +252,15 @@
     reader.showModal();
     close.focus({preventScroll:true});
     const slot = books[index];
-    const turns = (slot.getAnimations?.({subtree:true}) ?? []).filter(turn => turn.effect?.getTiming().iterations !== Infinity);
     function lift() {
       if (state !== 'opening' || current) return;
       const position = slot.querySelector('.socket').getBoundingClientRect();
-      if (position.left < 0 || position.right > innerWidth) center(true);
+      if (Press.small.matches || position.left < 0 || position.right > innerWidth) center(true);
       current = mount(index);
       run(duration,progress => pose(current,progress),settle);
     }
-    if (!turns.length || Press.reduced.matches || document.hidden) lift();
-    else {
-      for (const turn of turns) turn.playbackRate = 5;
-      Promise.allSettled(turns.map(turn => turn.finished)).then(lift);
-    }
+    onReady = lift;
+    place(performance.now());
   }
   function restore() {
     const destination = opener === selection ? selection : books[selected];
@@ -247,11 +306,12 @@
     },() => { shelve(outgoing); settle(); });
   }
   function resize() {
+    measureShelf();
     if (!current) return;
-    center(true);
     fit(current);
   }
   addEventListener('resize',resize);
+  Press.small.addEventListener('change',() => preview(selected,false));
   let swipe;
   bay.addEventListener('touchstart',event => {
     swipe = state === 'reading' && Press.small.matches && event.touches.length === 1 ? event.touches[0] : null;
@@ -308,5 +368,5 @@
   catalog.hidden = true;
   preview(selected,false);
   library.querySelector('.shelf-ui').hidden = false;
-  center(true);
+  measureShelf();
 })();

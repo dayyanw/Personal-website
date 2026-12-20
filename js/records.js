@@ -61,6 +61,7 @@
     controls.querySelector('span').textContent = `Side ${numerals[side]} / III`;
   }
   rack.addEventListener('scroll',() => Press.request(readSide),{passive:true});
+  new ResizeObserver(() => Press.request(readSide)).observe(rack);
   controls.querySelectorAll('button').forEach((button,index) => button.addEventListener('click',() => {
     const track = tracks[(side+(index ? 1 : 2))%3];
     rack.scrollTo({left:track.offsetLeft-tracks[0].offsetLeft,behavior:Press.reduced.matches ? 'instant' : 'smooth'});
@@ -69,6 +70,7 @@
     if (index == null) return;
     const link = tracks[index];
     link.classList.remove('playing');
+    discs[index].style.transform = '';
     link.querySelector('.album > i').append(discs[index]);
   }
   function reset() {
@@ -94,9 +96,11 @@
     const travel = Press.smooth((value-.33)/.67);
     const rise = Math.sin(Math.PI*travel);
     const lift = width*.83*slide*(1-travel);
-    flyer.style.width = `${width}px`;
-    flyer.style.clipPath = `inset(0 0 ${100*(1-slide)}% 0)`;
-    flyer.style.transform = `translate(${left+across*travel}px,${top+down*travel-lift-rise*24}px) scale(${1+(scale-1)*travel},${1+(tilt-1)*travel})`;
+    if (flyer.style.width !== `${width}px`) flyer.style.width = `${width}px`;
+    const vertical = 1+(tilt-1)*travel;
+    const inside = 1-slide;
+    discs[index].style.transform = `translateY(${inside*100}%)`;
+    flyer.style.transform = `translate(${left+across*travel}px,${top+down*travel-lift-rise*24-inside*width*vertical}px) scale(${1+(scale-1)*travel},${vertical})`;
   }
   function playFrame(now) {
     if (!pending) return;
@@ -114,6 +118,7 @@
       if (progress < 535) transfer(index,to,progress/535);
       else {
         loaded = index;
+        discs[index].style.transform = '';
         landing.append(discs[index]);
         deck.classList.add('spinning');
         if (deck.classList.contains('fast')) setSpeed();
@@ -149,8 +154,13 @@
     notice.replaceChildren();
     deck.classList.remove('down','cue');
     link.classList.add('playing');
+    const to = route(index);
     const from = loaded == null ? null : route(loaded);
-    pending = {index,from,to:route(index),start:performance.now(),timer:setTimeout(() => openVideo(link),1230)};
+    if (from && Press.small.matches) {
+      from.across += from.left-to.left;
+      from.left = to.left;
+    }
+    pending = {index,from,to,start:performance.now(),timer:setTimeout(() => openVideo(link),1230)};
     Press.request(playFrame);
   }));
   Press.observe(station,() => {},reset);

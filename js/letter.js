@@ -4,13 +4,13 @@
   const roll = document.querySelector('.mail-run');
   const stage = roll.querySelector('.mail-stage');
   const sheet = stage.querySelector('.postcard');
+  const packet = sheet.parentElement;
+  const back = packet.querySelector('.envelope-back');
+  const lining = back.querySelector('.lining');
   const envelope = stage.querySelector('.envelope');
   const seal = envelope.querySelector('.seal');
+  const instruction = envelope.querySelector('.caps');
   const lid = envelope.querySelector('.lid');
-  const closing = document.querySelector('.closing');
-  const book = closing.querySelector('.last-book');
-  const board = book.querySelector('.back-board');
-  const page = book.querySelector('footer');
   const narrow = matchMedia('(max-width: 760px)');
   const phase = (value,start,end) => Press.smooth((value-start)/(end-start));
   const seam = [], fragments = [[],[],[]];
@@ -37,34 +37,31 @@
 
   function unfold(value) {
     const crack = phase(value,.035,.21);
-    const open = phase(value,.17,.48);
-    const slide = phase(value,.34,.81);
-    const folded = 1-phase(value,.47,.86);
+    const open = phase(value,.16,.41);
+    const slide = phase(value,.41,.79);
+    const folded = 1-phase(value,.69,.97);
     seal.firstElementChild.style.transform = `translate(${-57*crack}%,${39*crack}%) rotate(${-44*crack}deg)`;
     seal.lastElementChild.style.transform = `translate(${49*crack}%,${78*crack}%) rotate(${29*crack}deg)`;
     seal.inert = value > .42;
-    lid.style.transform = `rotateX(${open*177}deg)`;
-    envelope.style.transform = `translateY(calc(${slide*115}svh + ${slide*100}%)) rotate(${5*slide}deg)`;
-    const lift = Math.sin(Math.PI*slide);
-    const offset = 25*folded;
-    sheet.style.transform = `translate(${narrow.matches ? 0 : offset}%,${(narrow.matches ? offset : 0)-9*lift}%) rotate(${-2*lift}deg) scale(${1-.1*folded})`;
+    instruction.style.opacity = 1-phase(value,.035,.13);
+    seal.style.opacity = 1-phase(value,.28,.41);
+    lid.style.transform = `rotateX(${open*180}deg)`;
+    lining.style.transform = `rotateX(${open*180}deg) rotateX(180deg) scaleY(-1)`;
+    packet.style.transform = `translateY(${(narrow.matches ? 15 : 18)*open*(1-slide)}%)`;
+    back.style.transform = envelope.style.transform = `translateY(calc(${slide*100}svh + ${slide*85}%))`;
+    const lift = phase(value,.41,.65)*folded;
+    const scale = 1-(narrow.matches ? .13 : .24)*folded;
+    const offset = 25*scale*folded;
+    sheet.style.transform = `translate(${narrow.matches ? 0 : offset}%,${(narrow.matches ? offset : 0)-(narrow.matches ? 19 : 7)*lift}%) scale(${scale})`;
     sheet.lastElementChild.style.transform = narrow.matches ? `rotateX(${179*folded}deg)` : `rotateY(${-179*folded}deg)`;
-    sheet.inert = value < .76;
-  }
-  function bind(value) {
-    const shut = phase(value,.18,.79);
-    const shift = innerWidth <= 760 ? 0 : Press.small.matches ? 15 : 25;
-    book.style.transform = `translateX(${shift*shut}%) rotateZ(${3*shut}deg) rotateX(${6*shut}deg)`;
-    board.style.transform = `rotateY(${-180*shut}deg)`;
-    page.inert = shut > .56;
+    sheet.inert = value < .97;
   }
   Press.scrollScene(roll,stage,unfold);
-  Press.scrollScene(closing,closing.firstElementChild,bind);
   function configure() {
     stage.classList.toggle('unsealing',!Press.reduced.matches);
     if (Press.reduced.matches) {
-      for (const element of [edge,...cinders,sheet,sheet.lastElementChild,board,book]) element.style.transform = '';
-      sheet.inert = page.inert = false;
+      for (const element of [edge,...cinders,packet,sheet,sheet.lastElementChild]) element.style.transform = '';
+      sheet.inert = false;
     }
     Press.invalidate();
   }

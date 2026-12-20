@@ -7,9 +7,9 @@
 [data-book="assembly"] { --cloth: #48453d; --letters: var(--caps); --stain: #807b70 }
 [data-book="study"] { --cloth: #22211e; --foil: #e3d1ad; --stain: #d8caa9 }
 [data-book="scene"] { --cloth: #e4dac3; --stain: #38342f }
-[data-book="kite"] { --cloth: #bfb39c; --foil: #4e4539 }
 .spine,.cover { position: absolute; inset: 0 auto 0 0; color: var(--foil); font-family: var(--letters); transform-origin: left; pointer-events: none }
-.spine { width: var(--thickness); text-align: center; backface-visibility: hidden; filter: drop-shadow(2px 3px 1px #281e134d) }
+.spine { width: calc(var(--thickness) + 1px); text-align: center; transform: translateZ(calc(-1 * var(--thickness))) rotateY(-90deg); filter: drop-shadow(2px 3px 1px #281e134d) }
+.spine,.binding-layer,.fore-edge,.cover::before { -webkit-backface-visibility: hidden; backface-visibility: hidden }
 .spine svg,.binding-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
 .spine::after { content: ''; position: absolute; inset: 3% 0 0; background: linear-gradient(90deg,#140f0970,#fff2 8%,transparent 20% 77%,#100e096b 97%,#ccc4); border-bottom: 2px solid #19150c66 }
 .spine strong,.spine small { position: absolute; display: grid; place-items: center; left: 11%; width: 78% }
@@ -19,12 +19,11 @@
 [data-book="assembly"] .spine strong,.spine.long strong,[data-book="scene"] .spine strong { font-size: calc(var(--height)*.055); letter-spacing: 0 }
 :is([data-book="pantrio"],[data-book="study"]) .spine strong { background: var(--grain),#f3e7ce; color: var(--ink); font-style: italic }
 [data-book="zenith"] .spine strong { text-transform: uppercase; letter-spacing: .1em }
-.book :is(.case,.spine) { transition: transform .55s var(--ease),visibility .55s }
-.book .case { transform: translateX(var(--thickness)) rotateY(91deg); visibility: hidden }
-.exposed .case { transform: rotateY(-10deg) rotateX(7deg); visibility: visible }
-.exposed .spine { transform: rotateY(-91deg) }
+.book .case { transform: translate3d(-1px,0,calc(-8 * var(--unit))); will-change: transform }
+.book .cover { will-change: transform }
 .cover { width: var(--cover); height: 100%; transform-style: preserve-3d; transform-origin: left top }
-.binding-layer { transform: translateZ(calc(var(--unit)*var(--depth))); backface-visibility: hidden; transition: transform .55s var(--ease) }
+.binding-layer { transform: translateZ(calc(var(--unit)*var(--depth))) }
+.binding-layer:is(.panel,.drape) { transition: transform .4s var(--ease) }
 .binding-layer:not(.block,.board-skin,.minute) { filter: drop-shadow(1px 2px 1.3px #180e088c) }
 .block { filter: drop-shadow(3px 6px 3px #221c145c) }
 .board-skin { filter: drop-shadow(1px 2px 1px #100c0899) }
@@ -41,9 +40,11 @@
 .drape.right { --move: translateX(13px) }
 :is(.exposed,.bay) :is(.panel,.drape) { transform: translateZ(calc(var(--unit)*var(--depth))) var(--move); transition-delay: .09s }
 .minute { transform-origin: 52% 48.62% }
-:is(.exposed,.bay .in-flight) .minute { animation: watch-hand 24s linear infinite }
+.minute { animation: watch-hand 24s linear infinite paused }
+:is(.exposed,.bay .in-flight) .minute { animation-play-state: running }
 @keyframes watch-hand { to { transform: translateZ(calc(var(--unit)*5)) rotate(360deg) } }
 @media (max-width:760px), (max-height:480px) {
-  .volume { --unit: .68px }
+  .volume { --unit: .8px }
+  .spine strong,[data-book="assembly"] .spine strong,.spine.long strong,[data-book="scene"] .spine strong { font-size: max(12px,calc(var(--height)*.061)); letter-spacing: .02em }
   .binding-layer:not(.block,.board-skin,.minute) { filter: drop-shadow(1px 1px .6px #180e0877) }
 }

@@ -16,30 +16,34 @@
   let enabled = false;
   function unfold(progress) {
     if (!enabled) return;
-    const mobile = innerWidth <= 760;
+    const mobile = Press.small.matches;
     const open = phase(progress,0,.49);
     const settle = phase(progress,0,.82);
     const clear = phase(progress,0,.25);
     const angle = 1-settle;
-    const shift = mobile ? -50 : -50*(1-open);
-    const rise = mobile ? 17*settle : 2*settle;
-    binding.style.transform = `translate(${shift}%,${-50+rise}%) rotateZ(${-5*angle}deg) rotateX(${10*angle}deg) rotateY(${-13*angle}deg)`;
+    const straighten = 1-phase(progress,0,.26);
+    binding.style.transform = mobile
+      ? `translate(-50%,calc(-50% - var(--lift)*${straighten})) rotateZ(${-4*straighten}deg) scale(${1-.23*straighten})`
+      : `translate(${-50*(1-open)}%,${-50+2*settle}%) rotateZ(${-5*angle}deg) rotateX(${10*angle}deg) rotateY(${-13*angle}deg)`;
     for (const [index,leaf] of leaves.entries()) {
       const turn = phase(progress,...windows[index]);
-      leaf.style.transform = `rotateY(${-180*turn}deg) translateZ(${5-index*1.25}px)`;
+      const depth = 5-index*1.25;
+      leaf.style.transform = mobile
+        ? `translateZ(${depth}px) rotateY(${-90*turn}deg) scaleX(${1-phase(turn,.96,1)})`
+        : `rotateY(${-180*turn}deg) translateZ(${depth}px)`;
     }
     edition.style.transform = `translate(${-175*clear}%,-50%)`;
-    intro.style.transform = mobile ? `translateY(${-50+550*clear}%)` : `translate(${170*clear}%,-50%)`;
-    entry.style.transform = `translate(-50%,${(innerHeight <= 480 ? 600 : 300)*clear}%)`;
+    intro.style.transform = mobile ? 'none' : `translate(${170*clear}%,-50%)`;
+    entry.style.transform = mobile ? 'translateX(-50%)' : `translate(-50%,${300*clear}%)`;
+    intro.style.opacity = entry.style.opacity = mobile ? 1-phase(progress,0,.12) : 1;
     ribbon.style.transform = `rotate(${angle*6+Math.sin(progress*14)*angle*13}deg)`;
     passage.classList.toggle('turning',progress>0 && progress<.92);
-    contents.inert = progress < .8;
+    contents.inert = progress < (mobile ? .92 : .8);
     entry.inert = progress > .1;
     if (!contents.inert && document.activeElement === stop) contents.focus({preventScroll:true});
   }
   function configure() {
-    const landscape = innerWidth > 760 && innerWidth <= 960 && innerHeight >= 380 && innerHeight <= 480;
-    const bind = !Press.reduced.matches && (innerHeight > 610 || landscape);
+    const bind = !Press.reduced.matches && (innerHeight > 610 || (Press.small.matches && innerHeight >= 350));
     if (bind !== enabled) {
       enabled = bind;
       passage.classList.toggle('bound',bind);
@@ -54,6 +58,7 @@
         stage.append(contents);
         contents.id = 'contents';
         contents.inert = entry.inert = false;
+        intro.style.opacity = entry.style.opacity = '';
         passage.classList.remove('turning');
         for (const part of [binding,edition,intro,entry,ribbon,...leaves]) part.style.transform = '';
       }

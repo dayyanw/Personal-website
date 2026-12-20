@@ -57,7 +57,7 @@ h2 em { font-style: normal }
 .caps,dt,.link { font: 400 .84rem/1.25 var(--caps); letter-spacing: .105em }
 .link { display: inline-block; border-bottom: 1px solid; padding-block: .2em; transition: transform .22s var(--ease) }
 .link:hover { transform: translateY(-3px) }
-figcaption,aside,.tags,.folio,.intro,.entry a,.shelf-heading p,.workshop,.year-note {
+figcaption,aside,.tags,.folio,.intro,.entry a,.shelf-heading p,.year-note {
   font-family: var(--fell); font-style: italic; color: var(--secondary);
 }
 figcaption { text-align: left }
@@ -146,6 +146,7 @@ dd { margin-bottom: .5em }
   .brand { font-size: 15px; text-transform: uppercase }
   .story p,.drop,.leaf h3 + p,.record-wall p { text-align: left; hyphens: none; -webkit-hyphens: none }
   .link,.folio a { display: inline-flex; align-items: center }
+  .link { font-size: 16px; letter-spacing: .065em }
   .folio { align-items: center; padding-top: 0 }
   .folio a { font-size: 17px }
   .marginal { display: none }

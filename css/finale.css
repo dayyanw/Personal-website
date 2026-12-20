@@ -40,54 +40,56 @@
   .scripted :is(.craft,.mail-run,.closing)::after { content: ''; display: block; height: var(--travel) }
   .craft { --travel: 365svh }
   .mail-run { --travel: 158svh }
-  .closing { --travel: 106svh }
+  .closing { --travel: 210svh }
   .scripted :is(.craft,.mail-run,.closing) > .page { position: sticky; top: var(--mast) }
 }
 @media (min-width:761px) and (max-width:1050px) {
   .craft-layout { grid-template-columns: 34% 32% 29% }
   .levels span { letter-spacing: 0 }
 }
+.craft-flow { display: contents }
 @media (max-width:760px), (max-height:480px) and (max-width:960px) {
-  .craft .page { gap: 7px; padding-block: 12px }
-  .craft h2 { font-size: min(10vw,52px); white-space: nowrap }
-  .craft-layout { width: min(100%,440px); grid-template-columns: minmax(0,1fr); gap: 1.6svh }
-  .specimen { grid-area: 1 / 1; width: min(100%,38svh); display: grid; grid-template-columns: 62% 38%; align-items: center; padding: 10px }
-  .particle-print { grid-row: span 2 }
-  .plate-caption { margin: .3em; font-size: 12px; align-self: end }
-  .proofs { grid-template-columns: repeat(3,1fr); gap: 6px; margin: 4px; padding: 8px 2px; align-self: start }
-  .morphing .lists { display: grid; overflow: clip; padding: 3px 7px 7px }
-  .morphing :is(.register,.present) { grid-area: 1/1; align-self: center }
-  .type-case { margin-bottom: 8px; padding: 4px }
-  .stick { margin-top: 12px }
-  .register h3 { font-size: 13px; margin-bottom: .4em }
-  .craft ul { font-size: clamp(16px,2.15svh,20px); line-height: 1.2 }
-  .craft .levels { padding-block: .3em }
-  .present { margin: 3%; padding: 6% 7%; rotate: 2deg }
+  .craft .page { padding-block: 0; display: block }
+  .craft.morphing .page { height: var(--sheet) }
+  .craft-flow { display: grid; position: relative; gap: 20px; padding-block: 18px max(20px,env(safe-area-inset-bottom)) }
+  .craft h2 { font-size: min(10vw,48px) }
+  .craft-layout { width: min(100%,440px); grid-template-columns: minmax(0,1fr); gap: 32px }
+  .specimen { grid-area: 1 / 1; width: 100%; padding: 18px 6% }
+  .particle-print { width: min(100%,40svh); margin: auto }
+  .plate-caption { font-size: 16px; margin: 6px 0 10px }
+  .proofs { padding: 14px 6% 4px; gap: 6% }
+  .type-case { margin-bottom: 15px; padding: 7px }
+  .drawer { gap: 3px 2px; padding: 4px }
+  .drawer i { font-size: 15px; height: 22px }
+  .stick { margin-top: 18px; height: 34px }
+  .stick i { height: 28px; font-size: 18px }
+  .register h3 { font-size: 16px; margin-bottom: .7em }
+  .craft ul { font-size: 18px; line-height: 1.4 }
+  .craft .levels { padding: 10px 6% 14px }
+  .levels li { padding-block: 2px }
+  .levels span { font-size: 13px }
+  .present { margin: 0; padding: 28px 7% 26px; rotate: none }
+  .present h3 { font-size: 30px }
+  .present li { padding-block: .5em }
 }
 @media (max-height:480px) and (max-width:960px) {
-  .craft .page { padding-block: 5px; gap: 4px }
-  .craft .running,.craft .folio { padding: 0; min-height: 0 }
-  .craft h2 { font-size: 29px }
-  .craft-layout { width: 100%; grid-template-columns: 38% 60%; gap: 0 }
-  .specimen { grid-area: 1/1/3/2; width: min(100%,64svh) }
-  .morphing .lists { grid-area: 1/2; padding-block: 0 4px }
-  .register h3 { display: none }
-  .craft .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5%; padding: 3px 8px }
-  .levels span { letter-spacing: 0 }
-  .present { margin: 1% 4%; padding: 4px 5% 8px }
-  .present h3 { font-size: 19px; margin: 0 }
-  .present li { padding-block: .1em }
+  .craft { --travel: 510svh }
+  .craft-flow { gap: 12px; padding-top: 10px }
+  .craft h2 { font-size: 32px }
+  .specimen { display: grid; grid-template-columns: 58% 42%; align-items: center; padding: 12px }
+  .particle-print { grid-row: span 2; width: min(100%,49svh) }
+  .proofs { grid-template-columns: repeat(3,1fr); gap: 8px; padding: 12px }
 }
 .ink-break { height: clamp(90px,15vw,240px); position: relative; overflow: clip; background: var(--grain),var(--paper) }
 .ink-break > div,.ink-break svg { width: 100%; height: 100% }
 .ink-break:has(div:empty) { background: linear-gradient(173deg,var(--ink) 49.8%,var(--paper) 50%) }
 .mail-run { position: relative }
 #letter { position: absolute; top: var(--travel,0); outline: 0 }
-.mail-stage,.last-stage { position: relative; overflow: clip; isolation: isolate }
-.mail-stage .running,.mail-stage .folio,.last-stage .folio { position: relative; z-index: 2 }
+.mail-stage { position: relative; overflow: clip; isolation: isolate }
+.mail-stage .running,.mail-stage .folio { position: relative; z-index: 2 }
 .ledger { z-index: -1; mask: linear-gradient(transparent 4%,black 29% 75%,transparent 96%) }
-.packet { width: min(100%,960px); margin: auto; position: relative; perspective: 1700px }
-.postcard { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); transform-style: preserve-3d; position: relative }
+.packet { width: min(100%,960px); margin: auto; position: relative; isolation: isolate }
+.postcard { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); transform-style: preserve-3d; position: relative; z-index: 1 }
 .letter-panel { display: grid; min-width: 0; position: relative; transform-style: preserve-3d; transform-origin: left; --reverse: rotateY(180deg); --fold-light: 90deg }
 .letter-panel:first-child { --fold-light: 270deg }
 .letter-face,.letter-reverse {
@@ -105,12 +107,18 @@
 @media (hover: none), (max-width: 760px), (prefers-reduced-motion: reduce) {
   .ledger { display: none }
 }
-.envelope { display: none; position: absolute; inset: -2%; perspective: 1600px; background: transparent; box-shadow: 0 2px 2px #36290766,2px 18px 32px -12px #3a230d80; border: 1px solid #928161 }
-.unsealing .envelope { display: block }
+.envelope,.envelope-back { display: none; position: absolute; inset: 8% 9%; --lining: repeating-linear-gradient(45deg,#72533116 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#72533112 0 1px,transparent 1px 6px),var(--grain),#d8c7a4 }
+.unsealing :is(.envelope,.envelope-back) { display: block }
+.envelope-back { background: var(--lining); box-shadow: inset 0 10px 17px -9px #402812b3,inset 0 0 0 1px #8e7b57,0 2px 2px #36290766,2px 18px 32px -12px #3a230d80 }
+.envelope { pointer-events: none; z-index: 2 }
+.seal:not([inert]) { pointer-events: auto }
 .pocket,.fold,.lid { position: absolute; inset: 0 }
-.pocket { background: linear-gradient(90deg,#e3d7b9,#c9b99a 50%,#e1d4b5); clip-path: polygon(0 0,50% 49%,100% 0,100% 100%,0 100%) }
+.pocket::before,.pocket::after { content: ''; position: absolute; inset: 0; background: var(--grain),linear-gradient(90deg,#e3d7b9,#bdab89 55%); clip-path: polygon(0 0,54% 51%,0 100%); box-shadow: inset 0 0 0 1px #9f8d6b }
+.pocket::after { transform: scaleX(-1) }
 .fold { background: var(--fibres),var(--grain),linear-gradient(#beac89 35%,#e3d6b6 59%,#eaddc1); clip-path: polygon(0 100%,50% 39%,100% 100%) }
-.lid { height: 56%; transform-origin: top; background: var(--fibres),var(--grain),linear-gradient(#eee3c7,#ddd0af); clip-path: polygon(0 0,100% 0,100% 2%,53% 96%,50% 99%,47% 96%,0 2%) }
+.lid { height: 56%; transform-origin: top; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: var(--fibres),var(--grain),linear-gradient(#eee3c7,#ddd0af); clip-path: polygon(0 0,100% 0,100% 2%,53% 96%,50% 99%,47% 96%,0 2%) }
+.lid.lining { top: 1px; background: var(--lining) }
+.lid.lining::after { opacity: .18 }
 .lid::before { content: ''; position: absolute; inset: 0; background: #8f7a4f66; clip-path: polygon(0 0,50% 96%,100% 0,100% 1%,50% 97%,0 1%) }
 .lid::after { content: ''; position: absolute; inset: 11% 0 45%; background: url('../assets/device.svg') center/contain no-repeat; opacity: .58; mix-blend-mode: multiply }
 .envelope > .caps { position: absolute; top: 79%; width: 100%; text-align: center; letter-spacing: .24em; font-size: clamp(12px,1.22vw,18px) }
@@ -118,40 +126,30 @@
 .seal span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 48% 52% 50% 44% / 43% 52% 45% 56%; background: var(--grain),radial-gradient(ellipse at 36% 32%,#70513e,#3f2c20 58%,#261a13 60%,#72523a 64%,#301e14 74%); color: #bc956d; text-shadow: 0 2px 1px #130c07,0 -1px 0 #d1ae85; font: 400 clamp(25px,3.1vw,42px)/1 var(--display); letter-spacing: -.1em; padding-right: .1em; clip-path: polygon(0 0,54% 0,46% 27%,55% 33%,46% 57%,57% 61%,44% 100%,0 100%) }
 .seal span + span { clip-path: polygon(100% 0,53% 0,45% 27%,54% 33%,45% 57%,56% 61%,43% 100%,100% 100%) }
 .seal span::before { content: ''; position: absolute; inset: 12%; border-radius: 50%; border: 3px double #b8997180; outline: 1px dashed #b8997199; outline-offset: -6px }
-.last-stage { perspective: 2000px; gap: 18px }
-.last-book { width: min(95%,1000px,107svh); margin: auto; display: grid; grid-template-columns: 1fr 1fr; position: relative; transform-style: preserve-3d }
-.last-book footer { padding: 10% 9%; min-height: min(57svh,650px); display: grid; align-content: center; gap: 1.1em; box-shadow: inset -14px 0 27px -21px #44300ba6,-3px 4px 0 #a5987a,-6px 7px #29251d,-9px 15px 26px #4532183d; border: 1px solid #83745a66 }
-.last-book a { text-decoration: underline; overflow-wrap: anywhere }
-.back-board { position: relative; transform-origin: left; transform-style: preserve-3d }
-.back-board .verso { display: grid; place-items: center; transform: rotateY(180deg) translateZ(2px); box-shadow: 3px 5px 0 #28231d,7px 18px 28px #34261955,inset 2px 2px 2px #fff2; border-radius: 6px }
-.back-board .verso::before { content: ''; position: absolute; inset: 6%; border: 3px double #cdbd91; outline: 1px solid #d8ca9f88; outline-offset: 5px }
-.back-board img { width: 55%; filter: invert(1) sepia(.25); mix-blend-mode: screen }
-.back-board span { position: absolute; bottom: 12%; font-size: clamp(12px,1.25vw,18px); color: #ddcda0 }
 @media (max-width: 760px) {
   .packet { width: min(98%,430px) }
-  .envelope { inset: 17% -1% }
+  .envelope,.envelope-back { inset: 19% 0 }
   .postcard { grid-template-columns: minmax(0,1fr); grid-auto-rows: 1fr }
   .letter-panel { transform-origin: top; --reverse: rotateX(180deg); --fold-light: 180deg }
   .letter-panel:first-child { --fold-light: 0deg }
   .letter-panel + .letter-panel { margin: -1px 0 0 }
-  .letter-face { padding: 5% 7% }
-  .postcard p { margin-top: .8em }
+  .mail-stage { gap: 10px; padding-block: 12px max(10px,env(safe-area-inset-bottom)) }
+  .letter-face { padding: 14px 6% }
+  .postcard h2 { font-size: clamp(40px,7.5svh,62px) }
+  .postcard p { font-size: 16px; line-height: 1.32; margin-top: 10px }
+  .postcard address a { padding-block: 6px; display: flex; align-items: center }
+  .postmark img { width: min(13vw,7svh) }
   .postmark { padding-bottom: 3px }
   .lid::after { bottom: 40% }
-  .last-book { width: min(94%,425px); grid-template-columns: 100% 100% }
-  .last-book footer { padding: 9% 7%; gap: .8em; min-height: 53svh }
-  .last-book a { display: inline-flex; align-items: center; min-height: 44px }
-  .last-stage { padding-block: 13px max(14px,env(safe-area-inset-bottom)) }
 }
 @media (max-height: 480px) and (max-width: 960px) {
   .letter-face { padding: 14px 22px }
+  .seal { width: 58px }
+  .envelope > .caps { top: 82% }
   .postcard h2 { font-size: 42px }
   .postcard p { margin-top: .6em; line-height: 1.25 }
   .postmark { display: none }
   .postcard address { justify-content: center }
-  .mail-stage,.last-stage { gap: 8px; padding-block: 7px }
-  .mail-stage .running,.last-stage .running,.mail-stage .folio,.last-stage .folio { padding: 0 }
-  .last-book { width: 95%; grid-template-columns: 70% 70% }
-  .last-book footer { padding: 10px 16px; font-size: 17px; line-height: 1.18; gap: 5px }
-  .last-book .flower { display: none }
+  .mail-stage { gap: 8px; padding-block: 7px }
+  .mail-stage .running,.mail-stage .folio { padding: 0 }
 }

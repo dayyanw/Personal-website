@@ -1,6 +1,7 @@
 (() => {
   const craft = document.querySelector('.craft');
   const stage = craft.querySelector('.page');
+  const flow = stage.querySelector('.craft-flow');
   const canvas = craft.querySelector('.particle-print canvas');
   const caption = craft.querySelector('.plate-caption');
   const register = craft.querySelector('.register');
@@ -137,7 +138,11 @@
     const rail = stick.getBoundingClientRect();
     const cells = [...drawer.children].map(cell => cell.getBoundingClientRect());
     const sort = sorts[0].getBoundingClientRect();
-    return {pitch:rail.width/16,origins:cells.map(cell => [cell.left-rail.left,cell.top-rail.top]),height:sorts[0].offsetHeight || sort.height};
+    const available = stage.clientHeight;
+    const end = Math.max(0,flow.offsetHeight-available);
+    const start = Math.min(end,Math.max(0,register.offsetTop-22));
+    const rows = Math.max(0,register.offsetHeight+35-available);
+    return {start,end,rows,pitch:stick.clientWidth/16,origins:cells.map(cell => [cell.left-rail.left,cell.top-rail.top]),height:sorts[0].offsetHeight || sort.height};
   }
   function compose(value) {
     metrics ??= measure();
@@ -155,17 +160,18 @@
       const [left,top] = origins[alphabet.indexOf(letter.toUpperCase())];
       const lift = Math.sin(travel*Math.PI);
       const offset = pitch*(index+(16-word.length)/2);
+      sort.style.opacity = Press.smooth(travel*4);
       sort.style.transform = `translate(${left+(offset-left)*travel}px,${top*(1-travel)-lift*height+strike*3}px) rotate(${lift*(index%2 ? 11 : -11)}deg) scale(${1+lift*.2-strike*.08})`;
     });
     levels.forEach((level,index) => {
       const press = Press.smooth((value-index-.64)/.18);
       const dots = Press.smooth((value-index-.69)/.17);
-      level.firstChild.style.clipPath = `inset(0 ${100*(1-press)}% 0 0)`;
-      level.lastElementChild.style.clipPath = `inset(0 ${100*(1-dots)}% 0 0)`;
+      level.firstChild.style.opacity = press;
+      level.lastElementChild.style.opacity = dots;
       level.style.transform = `scaleY(${1-(index === row ? strike*.14 : 0)})`;
     });
   }
-  let scrubbed, settleAt, settling, impression;
+  let scrubbed, settleAt, settling, impression, composition;
   function settle(now) {
     if (!settling) return;
     if (!active || now < settleAt) {
@@ -176,35 +182,43 @@
     const rest = Math.floor(scrubbed)+.81;
     impression = scrubbed+(rest-scrubbed)*amount;
     print(impression);
+    if (Press.small.matches && composition < 8) {
+      const word = Math.floor(composition)+.84;
+      compose(composition+(word-composition)*amount);
+    }
     settling = amount < 1;
     if (settling) Press.request(settle);
   }
   function morph(fraction) {
     if (!active || !canvas.clientWidth) return;
     const small = Press.small.matches;
-    const target = Math.min(4.81,fraction*5);
+    const target = Math.min(4.81,fraction*5/(small ? .38 : 1));
     if (Math.floor(impression) !== Math.floor(target)) impression = Math.floor(target);
     scrubbed = Math.max(impression,target);
     print(scrubbed);
     settleAt = performance.now()+90;
-    settling = scrubbed%1 < .76;
+    const typeset = small ? Press.clamp((fraction-.46)/.34) : Press.clamp(fraction/.94);
+    composition = .86+7.14*typeset;
+    compose(composition);
+    settling = scrubbed%1 < .76 || (small && typeset > 0 && typeset < 1);
     if (settling) Press.request(settle);
-    compose(.86+7.14*Press.clamp(fraction/(small ? .69 : .94)));
-    const exchange = small ? Press.smooth((fraction-.70)/.06) : 0;
-    register.style.transform = `translateX(${-116*exchange}%)`;
-    present.style.translate = `${small ? 116*(1-exchange) : 0}% 0`;
-    const writing = small ? 5*Press.clamp((fraction-.76)/.23) : 1+4*Press.clamp(fraction/.95);
+    if (small) {
+      const {start,end,rows} = metrics;
+      const position = start*Press.smooth((fraction-.37)/.12)+rows*typeset;
+      flow.style.transform = `translateY(${-position-(end-position)*Press.smooth((fraction-.79)/.19)}px)`;
+    }
+    const writing = small ? 5*Press.clamp((fraction-.80)/.19) : 1+4*Press.clamp(fraction/.95);
     notes.forEach((pieces,row) => pieces.forEach((piece,index) => {
       const written = Press.clamp((writing-row)*pieces.length-index);
-      piece.style.clipPath = `inset(0 ${100*(1-written)}% 0 0)`;
+      piece.style.opacity = written;
     }));
   }
   const refresh = Press.scrollScene(craft,stage,morph);
   function arrange() {
     paper = shapes = previous = current = metrics = null;
+    flow.style.transform = '';
     craft.classList.toggle('morphing',!Press.reduced.matches);
     if (Press.reduced.matches) {
-      register.style.transform = present.style.translate = '';
       for (const item of craft.querySelectorAll('li,li > *')) item.removeAttribute('style');
       caption.textContent = 'Fig. V · The book';
     }
@@ -213,6 +227,7 @@
   Press.observe(stage,() => { active = true; refresh(); },() => { active = false; });
   new ResizeObserver(arrange).observe(canvas);
   new ResizeObserver(arrange).observe(drawer);
+  new ResizeObserver(arrange).observe(flow);
   document.fonts?.ready.then(arrange);
   Press.reduced.addEventListener('change',arrange);
   Press.small.addEventListener('change',arrange);

@@ -24,7 +24,6 @@ const Editions = (() => {
     <symbol id="bind-clip" overflow="visible"><g transform="rotate(24)">${line('M-10 14V-12C-10 -32 16 -31 14 -11L9 15C7 28 -10 27 -10 14Z','#302a1e',8)}${line('M-10 14V-12C-10 -32 16 -31 14 -11L9 15C7 28 -10 27 -10 14Z','#ccb27a',5)}${path('M-14 -10H-6V10H-14Z',metal)}</g></symbol>
     <symbol id="bind-lock" overflow="visible">${line('M-12 0V-14A12 12 0 0 1 12 -14V0','#211b15',9)}${line('M-12 0V-14A12 12 0 0 1 12 -14V0','#cdb885',6)}<rect x="-20" y="-5" width="40" height="33" rx="5" fill="url(#brass)" stroke="#3a3226"/><circle cy="9" r="4"/>${path('M0 8L-3 20H3Z',ink)}</symbol>
     <symbol id="bind-pencil" overflow="visible">${path('M0 0H11V188L5 207L0 188Z','#c3aa72')}${path('M0 7H11V18H0Z',metal)}${path('M0 18H4V188H0ZM4 200H7L5 208Z',ink)}${line('M8 19V188',stock)}</symbol>
-    <symbol id="bind-kite" overflow="visible">${line('M8 88C-15 62 24 62 0 31','#665537',1.6)}${path('M0 -25L26 -6L0 32L-22 -6Z',stock)}${path('M0 -25V-6H-22ZM0 -6V32L26 -6Z',ink)}${path('M1 44L16 50L3 56Z M-6 65L9 66L-4 74Z',metal)}</symbol>
     <symbol id="bind-strip" overflow="visible">${path('M0 0H32V65H0Z',ink)}<path d="M4 1V65M28 1V65" stroke="${stock}" stroke-width="4" stroke-dasharray="4 3"/>${repeat(3,index => path(`M8 ${index*21+2}h16v17H8Z`,'#777163'))}</symbol>
     <symbol id="bind-jar" overflow="visible">${path('M-10 0H10V6Q16 9 16 15V39Q16 44 11 44H-11Q-16 44 -16 39V15Q-16 9 -10 6Z',stock)}${path('M-15 17H15V41H-15ZM-13 -3H13V3H-13Z',ink)}${path('M-11 21H11V35H-11Z',stock)}${line('M-7 26H7M-5 30H5M-11 11V16','#786448',1.5)}</symbol>
   </defs>`;
@@ -50,7 +49,6 @@ const Editions = (() => {
     scene: `<g transform="translate(16 -9) rotate(-8)">${use('strip',0,0,.8)}</g>`,
     mg: `<g transform="translate(-3 -6) scale(.86 1.2)">${chain}</g>`+use('stud',10,8)+use('stud',48,24),
     info: path('M11 36V-5H44V36Z','url(#curl)')+path('M8 9H47V21H8Z',ink)+use('stud',28,15),
-    kite: `<g transform="translate(27 -11) rotate(12)">${use('kite',0,0,.86)}</g>`
   };
   function bind(name,title) {
     const silhouette = {zenith:peak,assembly:'M1 1H178L199 22V289H1Z',pantrio:'M1 1H181Q199 1 199 19V271Q199 289 181 289H1Z',scene:'M1 36Q99 -35 199 36V289H1Z'}[name] ?? slab;
@@ -83,7 +81,7 @@ const Editions = (() => {
         fittings = plane(14,use('pencil',15,-9,1.28)+path('M2 108H37V137H2Z','#766952')+line('M4 112H36M4 133H36',stock));
         break;
       case 'scene':
-        inside = repeat(3,index => [false,true].map(right => plane(2+index*2,`<g transform="${right?'translate(208 0) scale(-1 1)':''} translate(${-index*16} 0)">${path('M23 32H110Q104 132 54 156Q81 181 84 226H23Z',['#49433b','#746859','#aca087'][index])}${repeat(7,fold => line(`M${50+fold*9} 43Q${51+fold*8} 126 42 156L${44+fold*6} 224`,'#201e1b',1.4))}</g>`,right?'drape right':'drape left')).join(''))+plane(3,`<g transform="translate(128 248) rotate(13)">${use('strip',0,0)}</g>`);
+        inside = repeat(3,index => [false,true].map(right => plane(1+index*2+Number(right),`<g transform="${right?'translate(208 0) scale(-1 1)':''} translate(${-index*16} 0)">${path('M23 32H110Q104 132 54 156Q81 181 84 226H23Z',['#49433b','#746859','#aca087'][index])}${repeat(7,fold => line(`M${50+fold*9} 43Q${51+fold*8} 126 42 156L${44+fold*6} 224`,'#201e1b',1.4))}</g>`,right?'drape right':'drape left')).join(''))+plane(7,`<g transform="translate(128 248) rotate(13)">${use('strip',0,0)}</g>`);
         face = line(arch,'#786343',5)+line(arch,stock,1)+label(title,106,261,29,0);
         fittings = plane(13,`<g transform="translate(104 157)"><rect x="-14" y="-30" width="28" height="54" rx="13" fill="url(#brass)" stroke="#161512"/>${repeat(7,index => line(`M-10 ${index*6-21}h20`,ink,3))}${line('M-20 -3V7A20 20 0 0 0 20 7V-3M0 27V55M-18 55H18','#d9c399',4)}</g>`);
         break;
@@ -96,9 +94,6 @@ const Editions = (() => {
         face = line('M29 27V265M37 27V265','#675a41')+repeat(7,index => `<circle cx="33" cy="${40+35*index}" r="4" fill="${stock}" stroke="#62543d"/>`)+label(title,96,113,30,0)+label('CHRONICLE',96,137,10,2);
         fittings = plane(10,path('M157 5Q183 12 205 0V288Q182 278 157 285Z',stock))+plane(16,path('M174 0Q193 -10 211 0V289Q193 279 174 289Z','url(#curl)')+'<ellipse cx="192" cy="0" rx="18" ry="5" fill="#8d7a59" stroke="#e9d9b7"/>')+plane(20,path('M0 170H212V190H0Z','#52493a')+`<g transform="translate(147 180) scale(.8)">${bow}</g>`);
         break;
-      case 'kite':
-        face = line('M20 18H182V272H20Z','#8e8066')+line('M21 19H183V273H21Z','#dfd1b4');
-        fittings = plane(11,`<g transform="translate(134 -16) rotate(15)">${use('kite',0,0,1.35)}</g>`+line('M113 96Q59 133 95 191T63 292','#766950',1.6));
     }
     const spine = `<svg viewBox="0 0 55 290" preserveAspectRatio="none">${path(name==='zenith'?'M0 14L16 -7L27 4L39 -12L55 8V290H0Z':'M0 0H55V290H0Z','var(--cloth)')}${path('M1 12H54V289H1Z','url(#buckram)','none')}<g transform="translate(0 52)">${band}</g><g transform="translate(0 227)">${band}</g>${crown[name]}${name==='assembly'?studs(10,250,45,277):''}</svg>`;
     const front = `<span class="fore-edge"></span>`+plane(0,path(silhouette,cut ? '#201f1b' : '#625b4d'),'block')+inside+plane(8,jacket+face,'board-skin')+fittings;

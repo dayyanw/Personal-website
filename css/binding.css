@@ -91,38 +91,43 @@
 .binding a { padding-block: .32em }
 .contents-stop { position: absolute; bottom: 0; height: var(--sheet); pointer-events: none }
 .turning .hinge,.turning .binding { will-change: transform }
-@media (max-width: 760px) {
-  .desk { --width: min(82vw,48svh); perspective: 1650px }
-  .bound .desk { --width: min(88vw,calc(var(--sheet)*.445)) }
-  .edition,.marginal { display: none }
-  .desk > .intro { top: 81.5%; right: 9%; width: 82%; text-align: center; font-size: clamp(17px,2.15svh,20px) }
+@media (max-width:760px), (max-height:480px) and (max-width:960px) {
+  .bound .stage { height: var(--sheet) }
+  .desk { --width: min(82vw,54svh,420px); --lift: 10svh; perspective: none; height: calc(var(--sheet) - env(safe-area-inset-bottom)); container: desk / size }
+  .edition,.marginal,.hinge .verso { display: none }
+  .desk > .intro { inset: auto var(--outer) 51px var(--edge); width: auto; transform: none; text-align: center; font-size: 17px; line-height: 1.22 }
   .desk > .intro::before,.desk > .intro cite { display: none }
-  .entry { font-size: 17px; bottom: max(1%,env(safe-area-inset-bottom)) }
-  .binding { top: 39% }
-  .binding .contents { padding: 4% 6.5%; gap: 0 }
-  .binding .running,.binding .folio,.fly .caps { font-size: max(12px,.036em) }
-  .binding .running { padding-bottom: 5px }
-  .binding h2 { margin-bottom: .14em }
-  .binding .folio a { font-size: 14px }
-  .tooling p,.tooling span { font-size: max(12px,3.4cqw); letter-spacing: .09em }
-  .binding ol { font-size: .057em }
-  .binding a { padding-block: 0 }
+  .entry { font-size: 17px; bottom: 3px }
+  .binding { top: 48%; height: min(80%,clamp(445px,calc(var(--width)*1.42),590px)); transform: translate(-50%,calc(-50% - var(--lift))) rotateZ(-4deg) scale(.77) }
+  .binding .contents { padding: 3% 6%; gap: 0 }
+  .binding .running,.binding .folio,.fly .caps { font-size: 13px; letter-spacing: .035em }
+  .binding .running { padding-bottom: 4px }
+  .binding .index-body { margin: auto 0 }
+  .binding h2 { margin-bottom: .1em; font-size: clamp(32px,9vw,48px) }
+  .binding .folio a { font-size: 16px }
+  .tooling p,.tooling span { font-size: max(15.6px,4cqw); letter-spacing: .04em }
+  .tooling span { font-family: var(--caps); text-transform: none }
+  .binding ol { font-size: clamp(17px,4.8vw,21px) }
+  .binding a { padding-block: 0; min-height: 44px }
+  .binding .index-body a span { width: 1.95em }
+  .fly .half-title { font-size: 18px }
+  .stock i { bottom: -8% }
 }
-@media (max-height: 610px) {
-  .desk { --width: min(72vw,44svh) }
-  .binding { top: 43% }
-  .desk > .intro { display: none }
+@container desk (max-height:548px) {
+  .binding .running,.binding .folio { display: none }
+  .binding { height: 86% }
 }
-@media (min-width: 761px) and (max-width: 960px) and (max-height: 480px) {
-  .desk { --width: min(32vw,70svh); min-height: var(--sheet) }
-  .binding { top: 48%; height: 91% }
-  .binding .contents { padding: 2% 6%; gap: 0 }
-  .binding :is(.running,.folio),.edition { display: none }
-  .binding h2 { font-size: 26px; margin: 0 }
-  .binding ol { font-size: 17px }
-  .binding a { padding: 0 }
-  .tooling p,.tooling span,.fly .caps { font-size: 12px; letter-spacing: .04em }
-  .tooling h1 { font-size: 21cqw }
-  .tooling img { width: 46% }
-  .entry { left: 83%; bottom: 41%; font-size: 17px }
+@media (max-height:480px) and (max-width:960px) {
+  .desk { --width: min(65vw,540px); --lift: 2svh; min-height: 0 }
+  .binding { height: 88%; top: 47% }
+  .binding .contents { padding: 2% 5% }
+  .binding :is(.running,.folio),.desk > .intro { display: none }
+  .binding h2 { font-size: 29px; margin: 0 }
+  .binding ol { display: grid; grid-template-columns: 1fr 1.26fr; grid-auto-flow: column; grid-template-rows: repeat(4,44px); gap: 0 6%; font-size: 17px }
+  .tooling { padding: 4% 0 3%; inset: 6% 5% 6% 9% }
+  .tooling h1 { font-size: 10cqw }
+  .tooling br,.tooling::before,.tooling::after { display: none }
+  .tooling em { display: inline; font-size: 16px }
+  .tooling img { width: 23%; min-height: 0; object-fit: contain }
+  .entry { left: 86%; bottom: 42% }
 }

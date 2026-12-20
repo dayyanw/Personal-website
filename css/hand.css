@@ -1,0 +1,72 @@
+.closing { position: relative; color: #f5efdc; --brass: #cfb687; padding-bottom: calc(100dvh - 100svh) }
+#finis { position: absolute; bottom: 0; height: calc(100dvh - var(--mast)); outline: none }
+.last-stage {
+  position: relative; isolation: isolate; overflow: clip; height: var(--sheet);
+  padding: clamp(14px,3svh,42px) var(--edge) max(2svh,env(safe-area-inset-bottom)); gap: 2.2svh;
+  background: radial-gradient(ellipse at 48% 44%,#a28a5b24,transparent 68%),var(--weave),#141310;
+}
+.last-stage .running,.last-stage .folio { border-color: #c6ae817d; z-index: 1 }
+.last-stage .running,.last-stage .folio span { color: var(--brass) }
+#hand-title { display: flex; justify-content: center; align-items: center; gap: .28em; font-size: min(9.3vw,9.3svh,112px); padding-top: 1svh }
+#hand-title svg { width: 1.24em; flex: none }
+#hand-title svg:last-child { transform: scaleX(-1) }
+.last-stage footer { position: relative; font-size: clamp(17px,1.5vw,23px); font-style: italic; z-index: 1 }
+.last-stage footer a { min-height: 44px; display: inline-flex; align-items: center }
+.last-stage footer p a { text-decoration: underline; text-decoration-color: var(--brass) }
+.last-stage footer p a:hover { color: var(--brass) }
+.deal-link { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap }
+html:not(.scripted) .deal-link { display: none }
+.tableau { flex: 1; display: grid; place-items: center; container-type: size; min-height: 0 }
+.hand { position: relative; aspect-ratio: 12/17; width: min(20.5vw,49cqh,365px); color: #1c1914; user-select: none; -webkit-user-select: none }
+.hand svg { display: block; width: 100%; height: 100%; fill: currentColor; pointer-events: none }
+.pile,.playing-card,.float,.turn,.playing-card svg,.turn::before { position: absolute; inset: 0; border-radius: 5.5% / 3.9% }
+.pile { transform-style: preserve-3d }
+.playing-card { width: 100%; height: 100%; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.playing-card:focus-visible { outline: none }
+.playing-card:focus-visible .turn { outline: 2px solid var(--brass); outline-offset: 4px }
+.float { perspective: 1100px; pointer-events: none }
+.turn::before { content: ''; box-shadow: 1px 3px 5px #0006,3px 13px 19px #0007; transform: translateY(2%); opacity: .75 }
+.turn { transform-style: preserve-3d }
+.playing-card svg {
+  backface-visibility: hidden; transform: translateZ(.7px);
+  background: var(--fibres),var(--grain),linear-gradient(115deg,#fff9e7,#f5edd6 64%,#eee2c6);
+  box-shadow: inset 0 0 0 1px #54432d99,inset 0 0 0 2px #fffa,0 1px #c3b292,0 2px #534835;
+}
+.playing-card .reverse { transform: rotateY(180deg) translateZ(.7px) }
+.playing-card text { font: 36px var(--fell); text-anchor: middle; font-variant-numeric: lining-nums }
+.playing-card .double { font-size: 29px; letter-spacing: -1.4px }
+.playing-card .signature { font: 22px var(--caps); letter-spacing: .7px }
+.playing-card .date { font-size: 13px; letter-spacing: .65px }
+.carton {
+  position: absolute; inset: -3.2% -4%; z-index: 1; pointer-events: none; perspective: 1050px;
+  color: var(--brass); border: 1px solid #978160; background: var(--weave),linear-gradient(135deg,#38342b,#181714 73%);
+  box-shadow: inset 3px 2px 3px #fff2,inset -3px -1px 2px #0009,2px 3px #171510,4px 5px #534733,6px 8px #0b0a08,7px 22px 30px #000a;
+}
+.carton text { font: 52px var(--display); letter-spacing: -5px; text-anchor: middle }
+.carton .flap {
+  position: absolute; inset: 0 0 auto; height: 22%; border: 1px solid #ad946a; transform-origin: top;
+  clip-path: polygon(0 0,100% 0,100% 36%,64% 36%,58% 58%,42% 58%,36% 36%,0 36%);
+  background: var(--weave),linear-gradient(#645644 0,#2c2923 8%,#1b1915 32%,#947f58 34%,#27241e 36% 54%,#ad946a 55%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .hand { width: min(31vw,34cqh) }
+  #hand-title { padding-top: 1.5svh; font-size: min(10vw,7svh) }
+  #hand-title svg { width: 1em }
+  .last-stage footer { padding-bottom: 1svh }
+}
+@media (max-width:760px), (max-height:480px) and (max-width:960px) {
+  .last-stage { gap: 1.4svh; padding-top: 1.5svh }
+  .playing-card .signature { font-size: 25px; letter-spacing: 0 }
+  .playing-card .date { font-size: 23px }
+  .playing-card svg { -webkit-backface-visibility: hidden }
+}
+@media (max-height: 530px) {
+  .last-stage { padding: 6px max(var(--edge),env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)); gap: 1svh }
+  .last-stage .running { padding: 0 0 4px; font-size: 12px }
+  .last-stage .folio { padding: 0; position: relative; height: 44px }
+  #hand-title { font-size: 9svh; padding: 0 }
+  .last-stage footer { position: absolute; bottom: max(2px,env(safe-area-inset-bottom)); align-self: center; z-index: 2; font-size: 16px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .last-stage .deal-link { display: none }
+}
